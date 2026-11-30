@@ -12,10 +12,7 @@ const navLinks = [
     label: "Shop Ponytails",
     href: "/ponytails",
   },
-  {
-    label: "Team Cheer Bows",
-    href: "/cheer-bows",
-  },
+  
   {
     label: "Team Orders",
     href: "/team-orders",

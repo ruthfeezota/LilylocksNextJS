@@ -41,24 +41,24 @@ const featuredCards = [
     theme: "dark",
     imagePosition: "object-[62%_center]",
   },
-  {
-    image: "/team-cheer-bows/Teamcheerbows3.jpeg",
-    imageAlt: "Custom LilyLocks team glitter cheer bow",
-    eyebrow: "CUSTOM TEAM BOWS",
-    title: (
-      <>
-        {" "}
-        Custom Team <br /> Bows Starting <br /> at $24.99.{" "}
-      </>
-    ),
-    description:
-      "Custom team cheer bows at special sale pricing. Choose your colors, personalize your design, and outfit your whole team.",
-    button: "Shop the Bow Sale",
-    href: "/team-cheer-bow-sale",
-    theme: "lime",
-    imagePosition: "object-cover",
-  },
-  
+{
+  image: "/Storagebag.png",
+  imageAlt: "LilyLocks satin drawstring ponytail storage bag",
+  eyebrow: "PONYTAIL CARE & STORAGE",
+  title: (
+    <>
+      Give Your <br />
+      Ponytail a <br />
+      Home.
+    </>
+  ),
+  description:
+    "Your ponytail deserves more than being tossed in a bag. Keep your competition hair protected, organized, and ready for every performance with LilyLocks storage bags.",
+  button: "Shop Ponytail Storage",
+  href: "https://shop.lilylocks.com/products/signature-silk-ponytail-storage-bag",
+  theme: "lime",
+  imagePosition: "object-cover",
+},
 ];
 
 export default function Hero() {
