@@ -15,7 +15,6 @@ import {
   ShoppingBag,
   Users,
   CalendarDays,
-  Palette,
   Send,
 } from "lucide-react";
 
@@ -58,56 +57,6 @@ const ponytails = [
   },
 ];
 
-const cheerBows = [
-  {
-    id: 1,
-    handle: "classic-glitter",
-    name: "Classic Glitter",
-    subtitle: "A bold competition bow with premium glitter sparkle.",
-    bestFor: "Competition",
-    image: "/competition-cheer-bow.jpg",
-    badge: "Best Seller",
-  },
-  {
-    id: 2,
-    handle: "collegiate",
-    name: "Collegiate",
-    subtitle: "A classic team bow customized with your school or mascot.",
-    bestFor: "School & Game Day",
-    image: "/collegiate-cheer-bow.jpg",
-    badge: "Custom",
-  },
-  {
-    id: 3,
-    handle: "rhinestone",
-    name: "Rhinestone",
-    subtitle:
-      "Extra sparkle for teams that want maximum shine on the floor.",
-    bestFor: "Competition",
-    image: "/bows/rhinestone-cheer-bow.jpg",
-    badge: "New",
-  },
-  {
-    id: 4,
-    handle: "full-bling-ab-crystal",
-    name: "Full Bling AB Crystal Cheer Bow",
-    subtitle:
-      "A dimensional color blend designed to make your team stand out.",
-    bestFor: "Custom Teams",
-    image: "/bows/full-bling-ab-crystal-cheer-bow.jpg",
-    badge: "Statement",
-  },
-  {
-    id: 5,
-    handle: "personalized",
-    name: "Pointy Tail AB Crystal Cheer Bow",
-    subtitle:
-      "Add your team name, athlete name, mascot, or custom wording.",
-    bestFor: "Team Orders",
-    image: "/bows/pointy-tail-ab-crystal-cheer-bow.jpg",
-    badge: "New",
-  },
-];
 
 const shades = [
   {
@@ -177,12 +126,6 @@ const reviews = [
     name: "Team Coach",
     type: "All Star Program",
   },
-  {
-    quote:
-      "The bows were gorgeous and matched our team colors perfectly. They made our uniforms look so much more complete.",
-    name: "Cheer Coach",
-    type: "Youth Cheer",
-  },
 ];
 
 const orderSteps = [
@@ -243,21 +186,52 @@ function ReviewSlide({
   );
 }
 
+const sampleBookedWeeks: Record<string, { teams: number; ponytails: number }> = {
+  "2026-12-21": { teams: 1, ponytails: 9 },
+};
+const sampleBookedHalfWeekSlots: Record<string, string[]> = {
+  "2026-12-21": ["sun-wed"],
+}; // Anonymous sample booking; replace with live reservation data.
+
+function toDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getMonday(date: Date) {
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = result.getDay();
+  result.setDate(result.getDate() - ((day + 6) % 7));
+  return result;
+}
+
+function isProductionBlackout(dateKey: string) {
+  return (
+    (dateKey >= "2026-12-28" && dateKey <= "2027-01-17") ||
+    (dateKey >= "2027-02-15" && dateKey <= "2027-02-21") ||
+    (dateKey >= "2027-03-01" && dateKey <= "2027-03-31")
+  );
+}
+
 export default function ShopPage() {
   const [activeReview, setActiveReview] = useState(0);
   const [currentStep, setCurrentStep] = useState(1);
+  const [calendarMonth, setCalendarMonth] = useState(new Date(2026, 11, 1));
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const formTopRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
-  const bowSuccessRef = useRef<HTMLDivElement>(null);
 
   const [form, setForm] = useState({
     teamName: "",
     athleteCount: "",
     level: "",
-    teamColors: "",
+    productionDate: "",
+    productionSlot: "",
+    ponytailQuantity: "",
     competitionDeadline: "",
     orderingMethod: "",
     coachName: "",
@@ -266,203 +240,79 @@ export default function ShopPage() {
     notes: "",
   });
 
-  const [bowSubmitted, setBowSubmitted] = useState(false);
-  const [isBowSubmitting, setIsBowSubmitting] = useState(false);
+  const updateForm = (field: keyof typeof form, value: string) => {
+    setForm((previous) => ({ ...previous, [field]: value }));
+  };
 
-  const [bowForm, setBowForm] = useState({
-    selectedBows: [] as string[],
-    quantities: {} as Record<string, string>,
-    teamName: "",
-    customerName: "",
-    email: "",
-    phone: "",
-    athleteCount: "",
-    teamColors: "",
-    personalization: "",
-    neededBy: "",
-    notes: "",
-  });
+  const getWeekCapacity = (weekStart: Date, requestedHalfSlot = "") => {
+    const weekKey = toDateKey(weekStart);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    const quantity = Number(form.ponytailQuantity);
+    const validQuantity = Number.isInteger(quantity) && quantity >= 1;
+    const productionChunks: number[] = [];
+    let remainingToSchedule = validQuantity ? quantity : 0;
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveReview(
-        (current) => (current + 1) % reviews.length
+    while (remainingToSchedule > 0) {
+      const thisWeekQuantity = Math.min(30, remainingToSchedule);
+      productionChunks.push(thisWeekQuantity);
+      remainingToSchedule -= thisWeekQuantity;
+    }
+
+    const scheduledWeeks = productionChunks.map((chunk, index) => {
+      const start = new Date(weekStart);
+      start.setDate(start.getDate() + index * 7);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 6);
+      const key = toDateKey(start);
+      const overlapsBlackout = Array.from({ length: 7 }, (_, dayIndex) => {
+        const day = new Date(start);
+        day.setDate(day.getDate() + dayIndex);
+        return isProductionBlackout(toDateKey(day));
+      }).some(Boolean);
+      const isPast = key < toDateKey(getMonday(new Date()));
+      const booking = sampleBookedWeeks[key] || { teams: 0, ponytails: 0 };
+      const bookedHalfSlots = sampleBookedHalfWeekSlots[key] || [];
+      const isHalfWeekOrder = chunk < 15;
+      const availableHalfSlots = ["sun-wed", "thu-sat"].filter((slot) =>
+        !bookedHalfSlots.includes(slot) &&
+        booking.teams < 2 &&
+        booking.ponytails + chunk <= 30
       );
-    }, 4000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    if (!submitted) return;
-
-    requestAnimationFrame(() => {
-      successRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    });
-  }, [submitted]);
-
-  useEffect(() => {
-    if (!bowSubmitted) return;
-
-    requestAnimationFrame(() => {
-      bowSuccessRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    });
-  }, [bowSubmitted]);
-
-  const updateForm = (
-    field: keyof typeof form,
-    value: string
-  ) => {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
-  };
-
-  const updateBowForm = (
-    field: keyof typeof bowForm,
-    value: string | string[] | Record<string, string>
-  ) => {
-    setBowForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
-  };
-
-  const toggleBow = (handle: string) => {
-    setBowForm((current) => {
-      const alreadySelected =
-        current.selectedBows.includes(handle);
-
-      if (alreadySelected) {
-        const {
-          [handle]: _removedQuantity,
-          ...remainingQuantities
-        } = current.quantities;
-
-        return {
-          ...current,
-          selectedBows: current.selectedBows.filter(
-            (bow) => bow !== handle
-          ),
-          quantities: remainingQuantities,
-        };
-      }
+      const halfSlot = isHalfWeekOrder
+        ? (index === 0 && requestedHalfSlot
+            ? requestedHalfSlot
+            : availableHalfSlots[0] || "")
+        : "";
+      const hasCapacity = isHalfWeekOrder
+        ? Boolean(halfSlot) && availableHalfSlots.includes(halfSlot)
+        : booking.teams === 0 && booking.ponytails === 0 && bookedHalfSlots.length === 0;
 
       return {
-        ...current,
-        selectedBows: [
-          ...current.selectedBows,
-          handle,
-        ],
-        quantities: {
-          ...current.quantities,
-          [handle]: "1",
-        },
+        key, start, end, quantity: chunk, isHalfWeekOrder, halfSlot,
+        availableHalfSlots, overlapsBlackout, isPast, hasCapacity,
       };
     });
-  };
 
-  const handleBowSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
+    const firstUnavailable = scheduledWeeks.find((week) =>
+      week.overlapsBlackout || week.isPast || !week.hasCapacity
+    );
+    const available = validQuantity && scheduledWeeks.length > 0 && !firstUnavailable;
+    const fullWeeks = productionChunks.filter((chunk) => chunk >= 15).length;
+    const halfWeeks = productionChunks.filter((chunk) => chunk < 15).length;
+    const scheduleLabel = [
+      fullWeeks ? `${fullWeeks} full week${fullWeeks === 1 ? "" : "s"}` : "",
+      halfWeeks ? `${halfWeeks} half week${halfWeeks === 1 ? "" : "s"}` : "",
+    ].filter(Boolean).join(" + ");
 
-    if (bowForm.selectedBows.length === 0) {
-      alert("Please select at least one bow style.");
-      return;
-    }
-
-    setIsBowSubmitting(true);
-
-    try {
-      const serviceId =
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-
-      const templateId =
-        process.env.NEXT_PUBLIC_EMAILJS_BOW_TEMPLATE_ID;
-
-      const publicKey =
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
-      if (!serviceId || !templateId || !publicKey) {
-        throw new Error(
-          "EmailJS bow form environment variables are missing."
-        );
-      }
-
-      const selectedBowDetails = bowForm.selectedBows
-        .map((handle) => {
-          const bow = cheerBows.find(
-            (item) => item.handle === handle
-          );
-
-          if (!bow) return "";
-
-          const quantity =
-            bowForm.quantities[handle] || "1";
-
-          return `${bow.name} — ${quantity} bow(s)`;
-        })
-        .filter(Boolean)
-        .join("\n");
-
-      const templateParams = {
-        bow_styles: selectedBowDetails,
-        team_name: bowForm.teamName,
-        customer_name: bowForm.customerName,
-        email: bowForm.email,
-        phone: bowForm.phone,
-        athlete_count: bowForm.athleteCount,
-        team_colors: bowForm.teamColors,
-        personalization: bowForm.personalization,
-        needed_by: bowForm.neededBy,
-        notes: bowForm.notes,
-      };
-
-      console.log(
-        "Sending LilyLocks cheer bow request:",
-        templateParams
-      );
-
-      await emailjs.send(
-        serviceId,
-        templateId,
-        templateParams,
-        {
-          publicKey,
-        }
-      );
-
-      setBowSubmitted(true);
-    } catch (error: any) {
-      console.error(
-        "========== BOW EMAILJS ERROR =========="
-      );
-      console.error("Status:", error?.status);
-      console.error("Text:", error?.text);
-      console.error("Message:", error?.message);
-      console.error("Full error:", error);
-      console.error(
-        "======================================"
-      );
-
-      alert(
-        `We couldn't submit your bow request.\n\n${
-          error?.text ||
-          error?.message ||
-          "Please try again."
-        }`
-      );
-    } finally {
-      setIsBowSubmitting(false);
-    }
+    return {
+      weekKey, weekEnd, scheduledWeeks, available,
+      status: !validQuantity ? "Enter quantity" :
+        firstUnavailable?.overlapsBlackout ? "Closed" :
+        firstUnavailable?.isPast ? "Past" :
+        firstUnavailable ? "Not available for all required weeks" :
+        `${scheduledWeeks.length} production week${scheduledWeeks.length === 1 ? "" : "s"} · ${scheduleLabel}`,
+    };
   };
 
   /*
@@ -480,6 +330,35 @@ export default function ShopPage() {
   };
 
   const nextStep = () => {
+    if (currentStep === 2) {
+      if (!form.level) {
+        alert("Please select a ponytail or pigtail style.");
+        return;
+      }
+
+      const quantity = Number(form.ponytailQuantity);
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        alert("Please enter the number of ponytails your team needs.");
+        return;
+      }
+      if (!form.productionDate) {
+        alert("Please select an available production week.");
+        return;
+      }
+      if (quantity < 15 && !form.productionSlot) {
+        alert("Please choose either the Sunday–Wednesday or Thursday–Saturday half-week slot.");
+        return;
+      }
+      const selectedWeek = getWeekCapacity(
+        new Date(`${form.productionDate}T12:00:00`),
+        form.productionSlot
+      );
+      if (!selectedWeek.available) {
+        alert("That production week no longer has capacity for your team size. Please select another week.");
+        return;
+      }
+    }
+
     if (currentStep < 3) {
       setCurrentStep((step) => step + 1);
       keepFormInPlace();
@@ -529,11 +408,22 @@ export default function ShopPage() {
       const templateParams = {
         team_name: form.teamName,
         athlete_count: form.athleteCount,
+        ponytail_quantity: form.ponytailQuantity,
         coach_name: form.coachName,
         email: form.email,
         phone: form.phone,
         ponytail_level: form.level,
-        team_colors: form.teamColors,
+        production_date: form.productionDate,
+        production_week: form.productionDate,
+        production_slot: form.productionSlot,
+        production_weeks: form.productionDate
+          ? getWeekCapacity(
+              new Date(`${form.productionDate}T12:00:00`),
+              form.productionSlot
+            ).scheduledWeeks
+              .map((week) => `${week.key} (${week.quantity} ponytails${week.halfSlot ? `, ${week.halfSlot === "sun-wed" ? "Sunday–Wednesday" : "Thursday–Saturday"} half-week` : ", full week"})`)
+              .join(", ")
+          : "",
         competition_deadline:
           form.competitionDeadline,
         ordering_method: form.orderingMethod,
@@ -624,8 +514,8 @@ export default function ShopPage() {
             </h1>
 
             <p className="mt-8 max-w-2xl text-lg leading-relaxed text-white md:text-2xl">
-              Matching ponytails and cheer bows shouldn't
-              require a dozen emails. Tell LilyLocks about
+              Matching team ponytails shouldn't require a dozen
+              emails. Tell LilyLocks about
               your team once and we'll build your team order
               from there.
             </p>
@@ -640,12 +530,6 @@ export default function ShopPage() {
                 <ArrowRight size={20} />
               </Link>
 
-              <Link
-                href="/team-orders#cheer-bows-team-orders"
-                className="rounded-full bg-white px-8 py-4 text-lg font-bold text-black transition hover:scale-105"
-              >
-                Start A Team Cheer Bow Order
-              </Link>
 
             </div>
 
@@ -656,7 +540,7 @@ export default function ShopPage() {
                   size={16}
                   className="text-[#E8FF00]"
                 />
-                Team color matching
+                Premium team hair
               </span>
 
               <span className="flex items-center gap-2">
@@ -835,7 +719,9 @@ export default function ShopPage() {
                       teamName: "",
                       athleteCount: "",
                       level: "",
-                      teamColors: "",
+                      productionDate: "",
+                      productionSlot: "",
+                      ponytailQuantity: "",
                       competitionDeadline: "",
                       orderingMethod: "",
                       coachName: "",
@@ -976,7 +862,7 @@ export default function ShopPage() {
                                 e.target.value
                               )
                             }
-                            placeholder="Example: 24"
+                            placeholder="Example: 30"
                             className="w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
                           />
 
@@ -1075,9 +961,10 @@ export default function ShopPage() {
                       </h3>
 
                       <p className="mt-4 max-w-2xl text-white/80">
-                        Choose the ponytail that best fits your
-                        athletes and the look you want on the
-                        floor.
+                        Choose the ponytail or pigtails that best fit
+                        your athletes and the look you want on the
+                        floor. Choose a sewing date that is 2–3 weeks
+                        before you need your ponytails delivered.
                       </p>
 
 
@@ -1088,7 +975,7 @@ export default function ShopPage() {
                       />
 
 
-                      <div className="mt-10 grid gap-5 md:grid-cols-3">
+                      <div className="mt-10 grid items-stretch gap-5 sm:grid-cols-2">
 
                         {ponytails.map((product) => {
 
@@ -1107,7 +994,7 @@ export default function ShopPage() {
                                   product.handle
                                 )
                               }
-                              className={`overflow-hidden rounded-[28px] border-2 text-left transition ${
+                              className={`flex h-full flex-col overflow-hidden rounded-[28px] border-2 text-left transition ${
                                 selected
                                   ? "border-[#E8FF00] bg-[#E8FF00]/10"
                                   : "border-white/10 bg-white/5 hover:border-white/30"
@@ -1134,7 +1021,7 @@ export default function ShopPage() {
                               </div>
 
 
-                              <div className="p-6">
+                              <div className="flex flex-1 flex-col p-6">
 
                                 <p className="text-xs font-bold uppercase tracking-wider text-[#ff0a8a]">
                                   {product.handle ===
@@ -1180,58 +1067,264 @@ export default function ShopPage() {
                           );
                         })}
 
+                        <button
+                          type="button"
+                          onClick={() => updateForm("level", "pigtails")}
+                          aria-pressed={form.level === "pigtails"}
+                          className={`flex h-full flex-col overflow-hidden rounded-[28px] border-2 text-left transition ${
+                            form.level === "pigtails"
+                              ? "border-[#E8FF00] bg-[#E8FF00]/10"
+                              : "border-white/10 bg-white/5 hover:border-white/30"
+                          }`}
+                        >
+                          <div className="relative h-60">
+                            <img
+                              src="https://shop.lilylocks.com/cdn/shop/files/Unknown-46.png?v=1795225589&width=900"
+                              alt="TwinStar Pigtails Human Hair Hairpiece (Set of 2)"
+                              className="h-full w-full object-cover"
+                            />
+                            <span className="absolute left-4 top-4 rounded-full bg-[#E8FF00] px-3 py-1.5 text-xs font-bold uppercase text-black">
+                              Set of 2
+                            </span>
+                            {form.level === "pigtails" && (
+                              <div className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-[#E8FF00] text-black">
+                                <Check size={20} />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex flex-1 flex-col p-6">
+                            <p className="text-xs font-bold uppercase tracking-wider text-[#ff0a8a]">
+                              100% Human Hair
+                            </p>
+                            <h4 className="heading-font mt-2 text-3xl uppercase text-white">
+                              TwinStar Pigtails
+                            </h4>
+                            <p className="mt-2 font-semibold text-white">
+                              Matching Set of Two
+                            </p>
+                            <p className="mt-3 text-sm leading-relaxed text-white/75">
+                              Matching left-and-right pigtail extensions. Available in 5", 10", 14", 16", and 18" lengths, with straight or curly textures.
+                            </p>
+                          </div>
+                        </button>
+
                       </div>
 
-
-                      <label className="mt-8 block">
-
-                        <span className="mb-2 block text-sm font-semibold text-white">
-                          Team Colors *
-                        </span>
-
-                        <textarea
-                          required
-                          name="team_colors"
-                          value={form.teamColors}
-                          onChange={(e) =>
-                            updateForm(
-                              "teamColors",
-                              e.target.value
-                            )
-                          }
-                          rows={4}
-                          placeholder="Example: Royal blue, neon pink, white and silver glitter"
-                          className="w-full rounded-3xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                        />
-
-                      </label>
-
-
-                      <div className="mt-6 rounded-3xl border border-[#E8FF00]/20 bg-[#E8FF00]/5 p-6">
-
-                        <div className="flex gap-4">
-
-                          <Palette
-                            size={24}
-                            className="shrink-0 text-[#E8FF00]"
-                          />
-
+                      {/* WEEKLY PRODUCTION SCHEDULER */}
+                      <div className="mt-10 rounded-[28px] border border-white/10 bg-white/5 p-5 md:p-8">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div>
-
-                            <h4 className="font-bold text-white">
-                              Don't know the exact color?
-                            </h4>
-
-                            <p className="mt-2 text-sm leading-relaxed text-white/75">
-                              That's okay. Just describe
-                              your team colors and we'll help
-                              you figure out the right match.
+                            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff0a8a]">
+                              Weekly Production Scheduling
                             </p>
-
+                            <h4 className="heading-font mt-2 text-2xl uppercase text-white md:text-3xl">
+                              Choose Your Production Week *
+                            </h4>
+                            <p className="mt-2 max-w-2xl text-sm text-white/70">
+                              Order as many ponytails as your team needs. LilyLocks can sew up to 30 ponytails per week. Orders of 1–14 ponytails choose a half-week slot (Sunday–Wednesday or Thursday–Saturday). Orders of 15–30 use a full week. Larger orders are scheduled across consecutive weeks, and every required week must be available.
+                            </p>
+                            <p className="mt-3 max-w-2xl rounded-xl border border-[#ff0a8a]/30 bg-[#ff0a8a]/10 px-4 py-3 text-sm font-semibold text-white">
+                              Please select a sewing date 2–3 weeks before your team needs the ponytails delivered. This gives us time to sew and prepare your order.
+                            </p>
                           </div>
-
+                          <div className="rounded-2xl border border-[#E8FF00]/30 bg-[#E8FF00]/10 px-4 py-3 text-center">
+                            <p className="text-2xl font-black text-[#E8FF00]">30</p>
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-white/70">Ponytails / week</p>
+                          </div>
                         </div>
 
+                        <div className="mt-6 max-w-sm">
+                          <label className="block text-sm font-semibold text-white" htmlFor="ponytail-quantity">
+                            How many ponytails does your team need? *
+                          </label>
+                          <input
+                            id="ponytail-quantity"
+                            name="ponytail_quantity"
+                            type="number"
+                            min="1"
+                            step="1"
+                            required
+                            value={form.ponytailQuantity}
+                            onChange={(event) => {
+                              updateForm("ponytailQuantity", event.target.value);
+                              updateForm("productionDate", "");
+                              updateForm("productionSlot", "");
+                            }}
+                            placeholder="Enter total ponytail quantity"
+                            className="mt-2 w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
+                          />
+                          <p className="mt-2 text-xs text-white/55">
+                            {Number(form.ponytailQuantity) >= 1
+                              ? (() => {
+                                  const schedule = getWeekCapacity(new Date("2027-01-18T12:00:00"));
+                                  const fullWeeks = schedule.scheduledWeeks.filter((week) => !week.isHalfWeekOrder).length;
+                                  const halfWeeks = schedule.scheduledWeeks.filter((week) => week.isHalfWeekOrder).length;
+                                  return `Your order will be scheduled over ${schedule.scheduledWeeks.length} production week${schedule.scheduledWeeks.length === 1 ? "" : "s"}${fullWeeks && halfWeeks ? ` (${fullWeeks} full + ${halfWeeks} half)` : fullWeeks ? ` (${fullWeeks} full)` : ` (${halfWeeks} half)`}. You can order any quantity.`;
+                                })()
+                              : "Enter your total quantity. We’ll schedule additional production weeks automatically when needed."}
+                          </p>
+                        </div>
+
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          <p className="text-xs font-bold uppercase tracking-wider text-white/60">Select a starting week or half-week slot</p>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              aria-label="Previous month"
+                              disabled={calendarMonth.getFullYear() === 2026 && calendarMonth.getMonth() === 11}
+                              onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1))}
+                              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              <ArrowLeft size={18} />
+                            </button>
+                            <span className="min-w-36 text-center font-bold text-white">
+                              {calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Next month"
+                              disabled={calendarMonth.getFullYear() === 2027 && calendarMonth.getMonth() === 11}
+                              onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1))}
+                              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              <ArrowRight size={18} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-5 grid grid-cols-7 gap-1.5 text-center sm:gap-2">
+                          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
+                            <div key={day} className="py-2 text-[10px] font-bold uppercase tracking-wider text-white/45 sm:text-xs">
+                              {day}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="mt-2 space-y-2">
+                          {Array.from({ length: 6 }, (_, weekIndex) => {
+                            const firstOfMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+                            const firstWeek = getMonday(firstOfMonth);
+                            const weekStart = new Date(firstWeek);
+                            weekStart.setDate(firstWeek.getDate() + weekIndex * 7);
+                            const weekDays = Array.from({ length: 7 }, (_, dayIndex) => {
+                              const day = new Date(weekStart);
+                              day.setDate(weekStart.getDate() + dayIndex);
+                              return day;
+                            });
+                            const intersectsMonth = weekDays.some((day) => day.getMonth() === calendarMonth.getMonth());
+                            if (!intersectsMonth) return null;
+                            const capacity = getWeekCapacity(weekStart);
+                            const selected = form.productionDate === capacity.weekKey;
+                            const canSelect = capacity.available;
+                            const isHalfWeekOnly =
+                              Number(form.ponytailQuantity) >= 1 &&
+                              Number(form.ponytailQuantity) < 15;
+                            const halfSlotOptions = [
+                              { key: "sun-wed", label: "Sunday–Wednesday" },
+                              { key: "thu-sat", label: "Thursday–Saturday" },
+                            ];
+
+                            if (isHalfWeekOnly) {
+                              return (
+                                <div key={capacity.weekKey} className="rounded-2xl border border-white/10 bg-[#111111] p-3">
+                                  <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+                                    {weekDays.map((day) => {
+                                      const inMonth = day.getMonth() === calendarMonth.getMonth();
+                                      return (
+                                        <span key={toDateKey(day)} className={`flex min-h-10 items-center justify-center rounded-lg text-xs font-semibold sm:min-h-12 sm:text-sm ${inMonth ? "bg-white/5 text-white" : "text-white/20"}`}>
+                                          {day.getDate()}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                  <div className="mt-2 text-xs font-bold text-white sm:text-sm">
+                                    Week of {weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – {capacity.weekEnd.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                                  </div>
+                                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    {halfSlotOptions.map((slot) => {
+                                      const slotCapacity = getWeekCapacity(weekStart, slot.key);
+                                      const slotSelected = form.productionDate === capacity.weekKey && form.productionSlot === slot.key;
+                                      const slotAvailable = slotCapacity.available && slotCapacity.scheduledWeeks[0]?.halfSlot === slot.key;
+                                      return (
+                                        <button
+                                          key={slot.key}
+                                          type="button"
+                                          disabled={!slotAvailable}
+                                          aria-pressed={slotSelected}
+                                          onClick={() => {
+                                            updateForm("productionDate", capacity.weekKey);
+                                            updateForm("productionSlot", slot.key);
+                                          }}
+                                          className={`rounded-xl border px-4 py-3 text-left text-sm font-bold transition ${slotSelected ? "border-[#E8FF00] bg-[#E8FF00]/15 text-[#E8FF00]" : slotAvailable ? "border-white/15 bg-white/5 text-white hover:border-[#E8FF00]/70" : "cursor-not-allowed border-white/5 bg-white/[0.025] text-white/35"}`}
+                                        >
+                                          <span className="block">{slot.label}</span>
+                                          <span className="mt-1 block text-[10px] uppercase tracking-wider opacity-70">
+                                            {slotAvailable ? "Half-week available" : capacity.status === "Closed" || capacity.status === "Past" ? capacity.status : "Unavailable"}
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <button
+                                key={capacity.weekKey}
+                                type="button"
+                                disabled={!canSelect}
+                                aria-pressed={selected}
+                                onClick={() => {
+                                  updateForm("productionDate", capacity.weekKey);
+                                  updateForm("productionSlot", "");
+                                }}
+                                className={`w-full rounded-2xl border p-2 text-left transition sm:p-3 ${selected ? "border-[#E8FF00] bg-[#E8FF00]/10" : canSelect ? "border-white/10 bg-[#111111] hover:border-[#E8FF00]/70 hover:bg-white/5" : "cursor-not-allowed border-white/5 bg-white/[0.025] opacity-50"}`}
+                              >
+                                <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+                                  {weekDays.map((day) => {
+                                    const inMonth = day.getMonth() === calendarMonth.getMonth();
+                                    return (
+                                      <span key={toDateKey(day)} className={`flex min-h-10 items-center justify-center rounded-lg text-xs font-semibold sm:min-h-12 sm:text-sm ${selected ? "bg-[#E8FF00] text-black" : inMonth ? "bg-white/5 text-white" : "text-white/20"}`}>
+                                        {day.getDate()}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                                <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                                  <span className="text-xs font-bold text-white sm:text-sm">
+                                    Week of {weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – {capacity.weekEnd.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                                  </span>
+                                  <span className={`text-[10px] font-bold uppercase tracking-wider sm:text-xs ${selected ? "text-[#E8FF00]" : canSelect ? "text-[#E8FF00]" : "text-white/45"}`}>
+                                    {capacity.status}
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="mt-6 rounded-2xl border border-[#E8FF00]/20 bg-[#E8FF00]/5 p-4">
+                          <p className="text-sm font-semibold text-white">
+                            {form.productionDate
+                              ? `Selected production week: ${new Date(`${form.productionDate}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} – ${(() => { const end = new Date(`${form.productionDate}T12:00:00`); end.setDate(end.getDate() + 6); return end.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); })()}${form.productionSlot ? ` · ${form.productionSlot === "sun-wed" ? "Sunday–Wednesday half-week" : "Thursday–Saturday half-week"}` : ""}`
+                              : "No production week selected yet."}
+                          </p>
+                          {form.ponytailQuantity && Number(form.ponytailQuantity) >= 1 && (
+                            <p className="mt-2 text-xs font-semibold text-[#E8FF00]">
+                              {form.productionDate
+                                ? (() => {
+                                    const schedule = getWeekCapacity(new Date(`${form.productionDate}T12:00:00`));
+                                    return `Estimated production time: ${schedule.scheduledWeeks.length} week${schedule.scheduledWeeks.length === 1 ? "" : "s"} (${schedule.scheduledWeeks.map((week) => `${week.quantity} in week of ${week.start.toLocaleDateString("en-US", { month: "short", day: "numeric" })}${week.halfSlot ? ` (${week.halfSlot === "sun-wed" ? "Sunday–Wednesday" : "Thursday–Saturday"} half)` : " (full week)"}`).join("; ")})`;
+                                  })()
+                                : "Select a starting week to see your estimated production schedule."}
+                            </p>
+                          )}
+                          <p className="mt-1 text-xs leading-relaxed text-white/60">
+                            LilyLocks can sew up to 30 ponytails per week. For orders of 1–14, choose one half-week slot: Sunday–Wednesday or Thursday–Saturday. Orders of 15–30 need a full week. Larger orders need consecutive available weeks; if any required week or half-week slot is unavailable, that starting date cannot be selected. Requests are reviewed and confirmed by LilyLocks; this calendar uses sample booking data and does not reserve a production slot until LilyLocks confirms your request.
+                          </p>
+                        </div>
+                        <input type="hidden" name="production_week" value={form.productionDate} required />
+                        <input type="hidden" name="production_slot" value={form.productionSlot} />
                       </div>
 
                     </div>
@@ -1266,6 +1359,10 @@ export default function ShopPage() {
                         <span className="mb-2 block text-sm font-semibold text-white">
                           Competition / Needed-By Date *
                         </span>
+
+                        <p className="mb-3 text-sm leading-relaxed text-white/70">
+                          Your selected sewing date should be 2–3 weeks before this needed-by date so we have enough time to complete and prepare your order.
+                        </p>
 
                         <div className="relative">
 
@@ -1455,10 +1552,10 @@ export default function ShopPage() {
 
                             <p className="mt-2 text-sm leading-relaxed text-white/75">
                               LilyLocks will review your team
-                              details, quantity, colors, and
-                              deadline. We'll then prepare
-                              your quote and the appropriate
-                              team ordering path.
+                              details, selected hair style, requested
+                              sewing date, and competition deadline.
+                              We'll then prepare your quote and
+                              confirm the production schedule.
                             </p>
 
                           </div>
@@ -1710,554 +1807,6 @@ export default function ShopPage() {
             ))}
 
           </div>
-
-        </div>
-
-      </section>
-
-
-      {/* =========================================================
-          CHEER BOWS
-      ========================================================= */}
-
-      <section
-        className="bg-black px-6 py-24 mt-6"
-        id="cheer-bows-team-orders"
-      >
-
-        <div className="mx-auto max-w-7xl">
-
-          {/* SECTION HEADER */}
-
-          <div className="mb-16 text-center">
-
-            <p className="heading-font text-sm uppercase tracking-[0.3em] text-[#ff0a8a]">
-              Complete Your Competition Look
-            </p>
-
-            <h2 className="heading-font mt-3 text-5xl uppercase md:text-7xl">
-              Cheer Bows
-            </h2>
-
-            <p className="mx-auto mt-5 max-w-2xl text-lg text-white/85 md:text-xl">
-              Choose your bow style, tell us about your team,
-              and we'll help create the perfect bows for your
-              competition look.
-            </p>
-
-          </div>
-
-
-          {bowSubmitted ? (
-
-            <div
-              ref={bowSuccessRef}
-              className="scroll-mt-8 mx-auto max-w-4xl rounded-[40px] bg-[#0052cc] p-10 text-center md:p-20"
-            >
-
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#E8FF00] text-black">
-                <Check size={40} />
-              </div>
-
-              <p className="mt-8 text-sm uppercase tracking-[0.25em] text-[#ff0a8a]">
-                Request Received
-              </p>
-
-              <h3 className="heading-font mt-3 text-4xl uppercase md:text-6xl">
-                Your Bow Request Is In
-              </h3>
-
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/85">
-                Thank you! LilyLocks has received your cheer bow
-                request. We'll review your styles, quantities,
-                colors, and personalization details and follow up
-                with your quote.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setBowSubmitted(false);
-
-                  setBowForm({
-                    selectedBows: [],
-                    quantities: {},
-                    teamName: "",
-                    customerName: "",
-                    email: "",
-                    phone: "",
-                    athleteCount: "",
-                    teamColors: "",
-                    personalization: "",
-                    neededBy: "",
-                    notes: "",
-                  });
-                }}
-                className="mt-10 rounded-full bg-[#ff0a8a] px-8 py-4 font-bold transition hover:scale-[1.02]"
-              >
-                Submit Another Bow Request
-              </button>
-
-            </div>
-
-          ) : (
-
-            <form
-              onSubmit={handleBowSubmit}
-              className="mx-auto max-w-6xl overflow-hidden rounded-[40px] bg-[#0052cc]"
-            >
-
-              <div className="p-6 md:p-12">
-
-                {/* =================================================
-                    BOW SELECTION
-                ================================================= */}
-
-                <div>
-
-                  <p className="text-sm uppercase tracking-[0.2em] text-[#E8FF00]">
-                    01 • Choose Your Bow
-                  </p>
-
-                  <h3 className="heading-font mt-3 text-4xl uppercase text-white md:text-6xl">
-                    Pick Your Styles
-                  </h3>
-
-                  <p className="mt-4 max-w-2xl text-white/80">
-                    Select one or multiple bow styles for your team.
-                    You can choose the quantity for each style after
-                    selecting it.
-                  </p>
-
-                </div>
-
-
-                {/* BOW CARDS */}
-
-                <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
-                  {cheerBows.map((product) => {
-
-                    const selected =
-                      bowForm.selectedBows.includes(
-                        product.handle
-                      );
-
-                    return (
-
-                      <div
-                        key={product.handle}
-                        className={`overflow-hidden rounded-[28px] border-2 transition ${
-                          selected
-                            ? "border-[#E8FF00] bg-[#E8FF00]/10"
-                            : "border-white/10 bg-black/20 hover:border-white/30"
-                        }`}
-                      >
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            toggleBow(product.handle)
-                          }
-                          className="block w-full text-left"
-                        >
-
-                          <div className="relative h-64 overflow-hidden">
-
-                            <Image
-                              src={product.image}
-                              alt={product.name}
-                              fill
-                              className="object-cover transition duration-500 hover:scale-105"
-                            />
-
-                            <span className="absolute left-4 top-4 rounded-full bg-[#E8FF00] px-3 py-1.5 text-xs font-bold uppercase text-black">
-                              {product.badge}
-                            </span>
-
-                            {selected && (
-
-                              <div className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-[#E8FF00] text-black">
-                                <Check size={20} />
-                              </div>
-
-                            )}
-
-                          </div>
-
-
-                          <div className="p-6">
-
-                            <p className="text-xs font-bold uppercase tracking-wider text-[#ff0a8a]">
-                              {product.bestFor}
-                            </p>
-
-                            <h4 className="heading-font mt-2 text-3xl uppercase text-white">
-                              {product.name}
-                            </h4>
-
-                            <p className="mt-3 text-sm leading-relaxed text-white/75">
-                              {product.subtitle}
-                            </p>
-
-                          </div>
-
-                        </button>
-
-
-                        {selected && (
-
-                          <div className="border-t border-white/10 px-6 pb-6 pt-5">
-
-                            <label className="block">
-
-                              <span className="mb-2 block text-sm font-semibold text-white">
-                                Quantity
-                              </span>
-
-                              <input
-                                type="number"
-                                min="1"
-                                required
-                                value={
-                                  bowForm.quantities[
-                                    product.handle
-                                  ] || "1"
-                                }
-                                onChange={(e) =>
-                                  setBowForm((current) => ({
-                                    ...current,
-                                    quantities: {
-                                      ...current.quantities,
-                                      [product.handle]:
-                                        e.target.value,
-                                    },
-                                  }))
-                                }
-                                className="w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-3 text-white outline-none transition focus:border-[#ff0a8a]"
-                              />
-
-                            </label>
-
-                          </div>
-
-                        )}
-
-                      </div>
-
-                    );
-
-                  })}
-
-                </div>
-
-
-                {/* =================================================
-                    TEAM INFORMATION
-                ================================================= */}
-
-                <div className="mt-14 border-t border-white/10 pt-12">
-
-                  <p className="text-sm uppercase tracking-[0.2em] text-[#E8FF00]">
-                    02 • Team Information
-                  </p>
-
-                  <h3 className="heading-font mt-3 text-4xl uppercase text-white md:text-5xl">
-                    Tell Us About Your Team
-                  </h3>
-
-
-                  <div className="mt-8 grid gap-6 md:grid-cols-2">
-
-                    <label>
-
-                      <span className="mb-2 block text-sm font-semibold text-white">
-                        Team Name *
-                      </span>
-
-                      <input
-                        required
-                        value={bowForm.teamName}
-                        onChange={(e) =>
-                          updateBowForm(
-                            "teamName",
-                            e.target.value
-                          )
-                        }
-                        placeholder="Example: North Texas Elite"
-                        className="w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                      />
-
-                    </label>
-
-
-                    <label>
-
-                      <span className="mb-2 block text-sm font-semibold text-white">
-                        Number of Athletes *
-                      </span>
-
-                      <input
-                        required
-                        type="number"
-                        min="1"
-                        value={bowForm.athleteCount}
-                        onChange={(e) =>
-                          updateBowForm(
-                            "athleteCount",
-                            e.target.value
-                          )
-                        }
-                        placeholder="Example: 24"
-                        className="w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                      />
-
-                    </label>
-
-
-                    <label>
-
-                      <span className="mb-2 block text-sm font-semibold text-white">
-                        Your Name *
-                      </span>
-
-                      <input
-                        required
-                        value={bowForm.customerName}
-                        onChange={(e) =>
-                          updateBowForm(
-                            "customerName",
-                            e.target.value
-                          )
-                        }
-                        placeholder="Coach, parent, or team contact"
-                        className="w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                      />
-
-                    </label>
-
-
-                    <label>
-
-                      <span className="mb-2 block text-sm font-semibold text-white">
-                        Email *
-                      </span>
-
-                      <input
-                        required
-                        type="email"
-                        value={bowForm.email}
-                        onChange={(e) =>
-                          updateBowForm(
-                            "email",
-                            e.target.value
-                          )
-                        }
-                        placeholder="coach@example.com"
-                        className="w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                      />
-
-                    </label>
-
-
-                    <label>
-
-                      <span className="mb-2 block text-sm font-semibold text-white">
-                        Phone
-                      </span>
-
-                      <input
-                        type="tel"
-                        value={bowForm.phone}
-                        onChange={(e) =>
-                          updateBowForm(
-                            "phone",
-                            e.target.value
-                          )
-                        }
-                        placeholder="(555) 555-5555"
-                        className="w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                      />
-
-                    </label>
-
-
-                    <label>
-
-                      <span className="mb-2 block text-sm font-semibold text-white">
-                        Needed-By Date *
-                      </span>
-
-                      <input
-                        required
-                        type="date"
-                        value={bowForm.neededBy}
-                        onChange={(e) =>
-                          updateBowForm(
-                            "neededBy",
-                            e.target.value
-                          )
-                        }
-                        className="w-full rounded-2xl border border-white/15 bg-[#111111] px-5 py-4 text-white outline-none transition focus:border-[#ff0a8a]"
-                      />
-
-                    </label>
-
-                  </div>
-
-
-                  {/* <label className="mt-6 block">
-
-                    <span className="mb-2 block text-sm font-semibold text-white">
-                      Team Colors *
-                    </span>
-
-                    <textarea
-                      required
-                      rows={3}
-                      value={bowForm.teamColors}
-                      onChange={(e) =>
-                        updateBowForm(
-                          "teamColors",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Example: Royal blue, neon pink, white and silver glitter"
-                      className="w-full rounded-3xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                    />
-
-                  </label> */}
-
-                </div>
-
-
-                {/* =================================================
-                    CUSTOMIZATION
-                ================================================= */}
-
-                <div className="mt-14 border-t border-white/10 pt-12">
-
-                  <p className="text-sm uppercase tracking-[0.2em] text-[#E8FF00]">
-                    03 • Customization
-                  </p>
-
-                  <h3 className="heading-font mt-3 text-4xl uppercase text-white md:text-5xl">
-                    Make It Yours
-                  </h3>
-
-
-                  <label className="mt-8 block">
-
-                    <span className="mb-2 block text-sm font-semibold text-white">
-                      What Should Be On The Bow?
-                    </span>
-
-                    <textarea
-                      rows={4}
-                      value={bowForm.personalization}
-                      onChange={(e) =>
-                        updateBowForm(
-                          "personalization",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Team name, mascot, athlete name, school, logo, wording, rhinestones, etc."
-                      className="w-full rounded-3xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                    />
-
-                  </label>
-
-
-                  {/* <label className="mt-6 block">
-
-                    <span className="mb-2 block text-sm font-semibold text-white">
-                      Anything Else We Should Know?
-                    </span>
-
-                    <textarea
-                      rows={4}
-                      value={bowForm.notes}
-                      onChange={(e) =>
-                        updateBowForm(
-                          "notes",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Special requirements, competition dates, design ideas, or other details."
-                      className="w-full rounded-3xl border border-white/15 bg-[#111111] px-5 py-4 text-white placeholder:text-white/40 outline-none transition focus:border-[#ff0a8a]"
-                    />
-
-                  </label> */}
-
-                </div>
-
-
-                {/* =================================================
-                    WHAT HAPPENS NEXT
-                ================================================= */}
-
-                <div className="mt-10 rounded-3xl bg-[#E8FF00]/10 p-6">
-
-                  <div className="flex gap-4">
-
-                    <Sparkles
-                      size={24}
-                      className="shrink-0 text-[#E8FF00]"
-                    />
-
-                    <div>
-
-                      <h4 className="font-bold text-[#E8FF00]">
-                        What happens next?
-                      </h4>
-
-                      <p className="mt-2 text-sm leading-relaxed text-white/75">
-                        We'll review your selected bows, quantities,
-                        team colors, personalization, and deadline,
-                        then contact you with pricing and next steps.
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                </div>
-
-
-                {/* =================================================
-                    SUBMIT
-                ================================================= */}
-
-                <div className="mt-10 flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-8 sm:flex-row">
-
-                  <p className="text-sm text-white/60">
-                    Select at least one bow style to submit your request.
-                  </p>
-
-                  <button
-                    type="submit"
-                    disabled={isBowSubmitting}
-                    className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#E8FF00] px-9 py-4 font-bold text-black transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                  >
-
-                    {isBowSubmitting ? (
-                      "Sending Request..."
-                    ) : (
-                      <>
-                        Request My Bow Quote
-                        <Send size={18} />
-                      </>
-                    )}
-
-                  </button>
-
-                </div>
-
-              </div>
-
-            </form>
-
-          )}
 
         </div>
 

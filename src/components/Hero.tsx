@@ -42,20 +42,20 @@ const featuredCards = [
     imagePosition: "object-[62%_center]",
   },
 {
-  image: "/Storagebag.png",
-  imageAlt: "LilyLocks satin drawstring ponytail storage bag",
-  eyebrow: "PONYTAIL CARE & STORAGE",
+  image: "/ProductionCalendar.png",
+  imageAlt: "LilyLocks team ponytail order and production preparation",
+  eyebrow: "LILYLOCKS TEAM ORDERS",
   title: (
     <>
-      Give Your <br />
-      Ponytail a <br />
-      Home.
+      Your Team. <br />
+      Your Ponytails. <br />
+      On Schedule.
     </>
   ),
   description:
-    "Your ponytail deserves more than being tossed in a bag. Keep your competition hair protected, organized, and ready for every performance with LilyLocks storage bags.",
-  button: "Shop Ponytail Storage",
-  href: "https://shop.lilylocks.com/products/signature-silk-ponytail-storage-bag",
+    "Planning your team's competition look? Select your ponytail styles, enter your order quantity, and reserve your preferred production week with our new team ordering calendar. We sew up to 30 ponytails per week, with flexible half-week scheduling for smaller orders.",
+  button: "Book Your Team Order",
+  href: "/team-orders#team-order",
   theme: "lime",
   imagePosition: "object-cover",
 },
