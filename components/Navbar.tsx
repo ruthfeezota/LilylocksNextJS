@@ -30,6 +30,10 @@ const navLinks = [
     label: "Contact",
     href: "/contact",
   },
+  {
+    label: "Ready to Ship",
+    href: "/sale",
+  },
 ];
 
 export default function Navbar() {

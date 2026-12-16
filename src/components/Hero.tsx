@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 
 const featuredCards = [
@@ -9,7 +10,7 @@ const featuredCards = [
       <>
         THE PERFECT
         <br />
-         PONYTAIL.
+        PONYTAIL.
         <br />
         NOW IN PIGTAILS.
       </>
@@ -41,24 +42,24 @@ const featuredCards = [
     theme: "dark",
     imagePosition: "object-[62%_center]",
   },
-{
-  image: "/ProductionCalendar.png",
-  imageAlt: "LilyLocks team ponytail order and production preparation",
-  eyebrow: "LILYLOCKS TEAM ORDERS",
-  title: (
-    <>
-      Your Team. <br />
-      Your Ponytails. <br />
-      On Schedule.
-    </>
-  ),
-  description:
-    "Planning your team's competition look? Select your ponytail styles, enter your order quantity, and reserve your preferred production week with our new team ordering calendar. We sew up to 30 ponytails per week, with flexible half-week scheduling for smaller orders.",
-  button: "Book Your Team Order",
-  href: "/team-orders#team-order",
-  theme: "lime",
-  imagePosition: "object-cover",
-},
+  {
+    image: "/sales/PonytailUnderTreeLilylocks.jpg",
+    imageAlt: "LilyLocks ready-to-ship ponytails holiday collection",
+    eyebrow: "PONYTAILS UNDER THE TREE",
+    title: (
+      <>
+        The Perfect Look. <br />
+        Ready to Ship. <br />
+        Just in Time.
+      </>
+    ),
+    description:
+      "Celebrate the season with 10% off select ready-to-ship LilyLocks Elite™ and Varsity™ ponytails. Shop available colors and styles while supplies last. Order by December 20.",
+    button: "Shop the Holiday Sale",
+    href: "/sale",
+    theme: "christmas",
+    imagePosition: "object-cover",
+  },
 ];
 
 export default function Hero() {
@@ -81,14 +82,7 @@ export default function Hero() {
                 className={`object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${card.imagePosition}`}
               />
 
-              {/* LilyLocks Badge */}
-              {/* <div className="absolute left-3 top-3">
-                <span className="inline-flex items-center rounded-full bg-black px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.15em] text-white">
-                  LilyLocks
-                </span>
-              </div> */}
-
-              {/* Sale Badge */}
+              {/* PINK SALE BADGE */}
               {card.theme === "pink" && (
                 <div className="absolute right-3 top-3">
                   <span className="inline-flex items-center rounded-full bg-[#ff0a8a] px-2.5 py-1 text-[18px] font-black uppercase tracking-[0.08em] text-white">
@@ -96,11 +90,21 @@ export default function Hero() {
                   </span>
                 </div>
               )}
-              {/* Sale Badge */}
+
+              {/* LIME SHIPPING BADGE */}
               {card.theme === "lime" && (
                 <div className="absolute right-3 top-3">
                   <span className="inline-flex items-center rounded-full bg-[#ff0a8a] px-2.5 py-1 text-[18px] font-black uppercase tracking-[0.08em] text-white">
                     FAST SHIPPING
+                  </span>
+                </div>
+              )}
+
+              {/* CHRISTMAS SALE BADGE */}
+              {card.theme === "christmas" && (
+                <div className="absolute right-3 top-3">
+                  <span className="inline-flex items-center rounded-full bg-[#B32632] px-3 py-1.5 text-sm font-black uppercase tracking-wider text-white shadow-md">
+                    10% OFF
                   </span>
                 </div>
               )}
@@ -113,28 +117,44 @@ export default function Hero() {
                   ? "bg-[#181818] text-white"
                   : card.theme === "pink"
                     ? "bg-[#ff0a8a] text-white"
-                    : "bg-[#dfff00] text-black"
+                    : card.theme === "christmas"
+                      ? "bg-[#174B35] text-[#FFF8EA]"
+                      : "bg-[#dfff00] text-black"
               }`}
             >
               <div>
-                {/* Eyebrow */}
+                {/* EYEBROW */}
                 <p
                   className={`mb-2 text-[8px] font-black uppercase tracking-[0.18em] ${
-                    card.theme === "lime" ? "text-black/60" : "text-white/65"
+                    card.theme === "christmas"
+                      ? "text-[#E4C47A]"
+                      : card.theme === "lime"
+                        ? "text-black/60"
+                        : "text-white/65"
                   }`}
                 >
                   {card.eyebrow}
                 </p>
 
-                {/* Heading */}
-                <h2 className="heading-font text-[25px] uppercase leading-[0.94] tracking-tight sm:text-[27px] lg:text-[29px]">
+                {/* HEADING */}
+                <h2
+                  className={`heading-font text-[25px] uppercase leading-[0.94] tracking-tight sm:text-[27px] lg:text-[29px] ${
+                    card.theme === "christmas"
+                      ? "text-[#FFF8EA]"
+                      : ""
+                  }`}
+                >
                   {card.title}
                 </h2>
 
-                {/* Description */}
+                {/* DESCRIPTION */}
                 <p
                   className={`mt-3 max-w-[360px] text-[14px] leading-[1.45] sm:text-sm ${
-                    card.theme === "lime" ? "text-black/75" : "text-white/80"
+                    card.theme === "christmas"
+                      ? "text-[#F5EBDD]"
+                      : card.theme === "lime"
+                        ? "text-black/75"
+                        : "text-white/80"
                   }`}
                 >
                   {card.description}
@@ -145,12 +165,14 @@ export default function Hero() {
               <div className="mt-5">
                 <a
                   href={card.href}
-                  className={`inline-flex items-center gap-1.5 text-[14px] font-black uppercase tracking-[0.12em] transition-all duration-200 ${
+                  className={`inline-flex items-center gap-2 text-[14px] font-black uppercase tracking-[0.12em] transition-all duration-200 ${
                     card.theme === "dark"
                       ? "text-[#dfff00] hover:text-white"
                       : card.theme === "pink"
                         ? "text-white hover:text-black"
-                        : "text-black hover:text-[#ff0a8a]"
+                        : card.theme === "christmas"
+                          ? "rounded-sm bg-[#B32632] px-4 py-3 text-[#FFF8EA] hover:bg-[#D4AF37] hover:text-[#174B35]"
+                          : "text-black hover:text-[#ff0a8a]"
                   }`}
                 >
                   {card.button}
