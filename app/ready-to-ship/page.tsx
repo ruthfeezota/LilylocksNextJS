@@ -6,13 +6,13 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  ArrowRight,
   PackageCheck,
   Clock3,
   CheckCircle2,
   SlidersHorizontal,
   X,
   ChevronDown,
+  ArrowRight,
 } from "lucide-react";
 
 /* =========================================
@@ -29,6 +29,8 @@ type Ponytail = {
   color: string;
   bun: string;
   image: string;
+  hoverImage: string;
+  productUrl: string;
 };
 
 const availablePonytails: Ponytail[] = [
@@ -42,6 +44,8 @@ const availablePonytails: Ponytail[] = [
     color: "Jet Black",
     bun: "MEDIUM BUN",
     image: "/ponytails/DarkBrown18inlilylocks.png",
+    hoverImage: "/color-match/jet_black.png",
+    productUrl: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
   },
   {
     id: 3,
@@ -53,6 +57,8 @@ const availablePonytails: Ponytail[] = [
     color: "Medium Brown",
     bun: "MEDIUM BUN",
     image: "/ponytails/14in_lilylocks_ponytail.png",
+    hoverImage: "/color-match/medium_brown.png",
+    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
   },
   {
     id: 4,
@@ -64,6 +70,8 @@ const availablePonytails: Ponytail[] = [
     color: "Dark Blonde",
     bun: "MEDIUM BUN",
     image: "/ponytails/14in_lilylocks_ponytail.png",
+    hoverImage: "/color-match/dark_blonde.png",
+    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
   },
 ];
 
@@ -108,9 +116,6 @@ const readyToShipUrl =
 /* =========================================
    HELPER FUNCTIONS
 ========================================= */
-
-// Normalize capitalization and extra spaces.
-// This prevents mismatches such as Medium Bun vs MEDIUM BUN.
 
 const normalizeValue = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, " ");
@@ -167,11 +172,16 @@ function FilterSection({
 export default function ReadyToShipPage() {
   /* FILTER STATES */
 
-  const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
-  const [selectedLengths, setSelectedLengths] = useState<string[]>([]);
-  const [selectedColors, setSelectedColors] = useState<string[]>([]);
-  const [selectedBuns, setSelectedBuns] = useState<string[]>([]);
-  const [selectedPrices, setSelectedPrices] = useState<string[]>([]);
+  const [selectedCollections, setSelectedCollections] =
+    useState<string[]>([]);
+  const [selectedLengths, setSelectedLengths] =
+    useState<string[]>([]);
+  const [selectedColors, setSelectedColors] =
+    useState<string[]>([]);
+  const [selectedBuns, setSelectedBuns] =
+    useState<string[]>([]);
+  const [selectedPrices, setSelectedPrices] =
+    useState<string[]>([]);
 
   const [sortBy, setSortBy] = useState("featured");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -264,23 +274,17 @@ export default function ReadyToShipPage() {
       );
     });
 
-    // SORT BY PRICE: LOW TO HIGH
-
     if (sortBy === "price-low") {
       products = [...products].sort(
         (a, b) => a.price - b.price
       );
     }
 
-    // SORT BY PRICE: HIGH TO LOW
-
     if (sortBy === "price-high") {
       products = [...products].sort(
         (a, b) => b.price - a.price
       );
     }
-
-    // SORT ALPHABETICALLY
 
     if (sortBy === "name") {
       products = [...products].sort(
@@ -311,7 +315,6 @@ export default function ReadyToShipPage() {
 
   const FilterSidebar = () => (
     <aside className="w-full shrink-0 lg:w-[245px]">
-
       <div className="flex items-center justify-between border-b border-gray-200 pb-4">
         <h3 className="text-sm font-black uppercase tracking-widest">
           Filters
@@ -326,8 +329,6 @@ export default function ReadyToShipPage() {
           </button>
         )}
       </div>
-
-      {/* COLLECTION */}
 
       <FilterSection title="Collection">
         {collectionOptions.map((option) => (
@@ -346,8 +347,6 @@ export default function ReadyToShipPage() {
         ))}
       </FilterSection>
 
-      {/* LENGTH */}
-
       <FilterSection title="Length">
         {lengthOptions.map((option) => (
           <FilterCheckbox
@@ -364,8 +363,6 @@ export default function ReadyToShipPage() {
           />
         ))}
       </FilterSection>
-
-      {/* COLOR */}
 
       <FilterSection title="Color">
         {colorOptions.map((option) => (
@@ -384,8 +381,6 @@ export default function ReadyToShipPage() {
         ))}
       </FilterSection>
 
-      {/* BUN SIZE */}
-
       <FilterSection title="Bun Size">
         {bunOptions.map((option) => (
           <FilterCheckbox
@@ -402,8 +397,6 @@ export default function ReadyToShipPage() {
           />
         ))}
       </FilterSection>
-
-      {/* PRICE */}
 
       <FilterSection title="Price">
         {priceOptions.map((option) => (
@@ -422,8 +415,6 @@ export default function ReadyToShipPage() {
         ))}
       </FilterSection>
 
-      {/* SHIPPING INFORMATION */}
-
       <div className="mt-6 bg-[#fff0f7] p-4">
         <div className="flex items-center gap-2 text-[#ff0a8a]">
           <PackageCheck size={19} />
@@ -438,7 +429,6 @@ export default function ReadyToShipPage() {
           2 business days.
         </p>
       </div>
-
     </aside>
   );
 
@@ -449,12 +439,9 @@ export default function ReadyToShipPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-white text-[#171717]">
 
-      {/* =====================================
-          HERO
-      ===================================== */}
+      {/* HERO */}
 
       <section className="relative flex min-h-[340px] items-center justify-center overflow-hidden bg-[#fff0f7] text-center md:min-h-[440px]">
-
         <Image
           src="/sales/PonytailUnderTreeLilylocks.jpg"
           alt="LilyLocks ready-to-ship ponytail collection"
@@ -467,7 +454,6 @@ export default function ReadyToShipPage() {
         <div className="absolute inset-0 bg-black/40" />
 
         <div className="relative z-10 px-5 py-16 md:px-12">
-
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-white">
             The LilyLocks Ready-to-Ship Collection
           </p>
@@ -488,23 +474,18 @@ export default function ReadyToShipPage() {
             <PackageCheck size={18} />
             Ships Within 2 Business Days
           </div>
-
         </div>
       </section>
 
-      {/* =====================================
-          PRODUCT COLLECTION
-      ===================================== */}
+      {/* PRODUCT COLLECTION */}
 
       <section
         id="available-inventory"
         className="mx-auto max-w-[1500px] px-5 py-12 md:px-8 lg:py-16"
       >
-
         {/* COLLECTION HEADER */}
 
         <div className="mb-8 border-b border-gray-200 pb-7">
-
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#ff0a8a]">
             Shop In-Stock Styles
           </p>
@@ -517,15 +498,11 @@ export default function ReadyToShipPage() {
             Find your perfect ponytail. Browse available lengths,
             colors, and styles. No custom production wait.
           </p>
-
         </div>
 
-        {/* =====================================
-            MOBILE FILTER BUTTON
-        ===================================== */}
+        {/* MOBILE FILTER BUTTON */}
 
         <div className="mb-6 flex items-center justify-between gap-4 lg:hidden">
-
           <button
             onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
             className="flex items-center gap-2 border border-gray-300 px-5 py-3 text-xs font-bold uppercase tracking-wider"
@@ -537,16 +514,12 @@ export default function ReadyToShipPage() {
           <span className="text-xs text-gray-500">
             {filteredPonytails.length} products
           </span>
-
         </div>
 
-        {/* =====================================
-            MOBILE FILTER PANEL
-        ===================================== */}
+        {/* MOBILE FILTER PANEL */}
 
         {mobileFiltersOpen && (
           <div className="mb-8 border border-gray-200 p-5 lg:hidden">
-
             <div className="mb-5 flex items-center justify-between">
               <h3 className="text-sm font-black uppercase tracking-wider">
                 Filter Products
@@ -568,13 +541,10 @@ export default function ReadyToShipPage() {
             >
               Show {filteredPonytails.length} Products
             </button>
-
           </div>
         )}
 
-        {/* =====================================
-            MAIN SHOPPING LAYOUT
-        ===================================== */}
+        {/* MAIN SHOPPING LAYOUT */}
 
         <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
 
@@ -591,7 +561,6 @@ export default function ReadyToShipPage() {
             {/* PRODUCT TOOLBAR */}
 
             <div className="mb-6 flex flex-col justify-between gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center">
-
               <div>
                 <p className="text-sm font-semibold text-gray-700">
                   Showing {filteredPonytails.length} of{" "}
@@ -604,7 +573,6 @@ export default function ReadyToShipPage() {
               </div>
 
               <div className="flex items-center gap-3">
-
                 <label
                   htmlFor="sort-products"
                   className="whitespace-nowrap text-xs font-semibold text-gray-500"
@@ -623,7 +591,6 @@ export default function ReadyToShipPage() {
                   <option value="price-high">Price: High to Low</option>
                   <option value="name">Alphabetically</option>
                 </select>
-
               </div>
             </div>
 
@@ -631,7 +598,6 @@ export default function ReadyToShipPage() {
 
             {activeFilterCount > 0 && (
               <div className="mb-6 flex flex-wrap items-center gap-2">
-
                 {[
                   ...selectedCollections,
                   ...selectedLengths,
@@ -653,38 +619,43 @@ export default function ReadyToShipPage() {
                 >
                   Clear all
                 </button>
-
               </div>
             )}
 
-            {/* =====================================
-                PRODUCT GRID
-            ===================================== */}
+            {/* PRODUCT GRID */}
 
             {filteredPonytails.length > 0 ? (
-
               <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-
                 {filteredPonytails.map((item) => (
-
                   <article
                     key={item.id}
                     className="group flex flex-col"
                   >
 
-                    {/* PRODUCT IMAGE */}
+                    {/* PRODUCT IMAGE WITH HOVER IMAGE */}
 
                     <Link
-                      href={readyToShipUrl}
-                      className="relative block aspect-[4/5] overflow-hidden bg-[#f7f7f7]"
+                      href={item.productUrl}
+                      className="group/image relative block aspect-[4/5] overflow-hidden bg-[#f7f7f7]"
                     >
+                      {/* Main product image */}
 
                       <Image
                         src={item.image}
                         alt={`LilyLocks ${item.name} in ${item.color}`}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover transition duration-500 group-hover:scale-105"
+                        className="object-cover transition-opacity duration-500 group-hover/image:opacity-0"
+                      />
+
+                      {/* Color detail image */}
+
+                      <Image
+                        src={item.hoverImage}
+                        alt={`${item.color} ponytail color detail`}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover opacity-0 transition-opacity duration-500 group-hover/image:opacity-100"
                       />
 
                       <span className="absolute left-3 top-3 bg-[#E8FF00] px-3 py-2 text-[10px] font-black uppercase tracking-wider text-black">
@@ -694,18 +665,16 @@ export default function ReadyToShipPage() {
                       <span className="absolute bottom-3 right-3 bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-black">
                         {item.quantity} Available
                       </span>
-
                     </Link>
 
                     {/* PRODUCT DETAILS */}
 
                     <div className="flex flex-1 flex-col pt-4">
-
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff0a8a]">
                         {item.collection} Collection
                       </p>
 
-                      <Link href={readyToShipUrl}>
+                      <Link href={item.productUrl}>
                         <h3 className="mt-2 text-base font-bold text-[#171717] transition hover:text-[#ff0a8a]">
                           {item.name}
                         </h3>
@@ -729,28 +698,22 @@ export default function ReadyToShipPage() {
                         Ships within 2 business days
                       </p>
 
+                      {/* INDIVIDUAL PRODUCT BUTTON */}
+
                       <Link
-                        href={readyToShipUrl}
-                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#ff0a8a] px-4 py-3 text-xs font-black uppercase tracking-widest text-white transition hover:bg-black"
+                        href={item.productUrl}
+                        className="mt-5 flex w-full items-center justify-center rounded-full bg-[#ff0a8a] px-4 py-3 text-xs font-black uppercase tracking-widest text-white transition hover:bg-black"
                       >
                         Shop Now
-                        <ArrowRight size={15} />
                       </Link>
-
                     </div>
-
                   </article>
-
                 ))}
-
               </div>
-
             ) : (
-
               /* EMPTY FILTER RESULTS */
 
               <div className="flex min-h-[350px] flex-col items-center justify-center bg-gray-50 px-6 text-center">
-
                 <PackageCheck
                   size={42}
                   className="mb-5 text-gray-300"
@@ -771,24 +734,16 @@ export default function ReadyToShipPage() {
                 >
                   Clear All Filters
                 </button>
-
               </div>
-
             )}
-
           </div>
         </div>
-
       </section>
 
-      {/* =====================================
-          SHIPPING PROMISE
-      ===================================== */}
+      {/* SHIPPING PROMISE */}
 
       <section className="bg-[#fff0f7] px-6 py-12">
-
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 text-center sm:grid-cols-3">
-
           <div>
             <PackageCheck
               size={30}
@@ -833,19 +788,13 @@ export default function ReadyToShipPage() {
               Get your look ready for the big stage.
             </p>
           </div>
-
         </div>
-
       </section>
 
-      {/* =====================================
-          FINAL CTA
-      ===================================== */}
+      {/* FINAL CTA */}
 
       <section className="bg-white px-6 py-16 text-center">
-
         <div className="mx-auto max-w-3xl">
-
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#ff0a8a]">
             Made For The Spotlight
           </p>
@@ -869,11 +818,8 @@ export default function ReadyToShipPage() {
             Shop Ready-to-Ship
             <ArrowRight size={17} />
           </Link>
-
         </div>
-
       </section>
-
     </main>
   );
 }
