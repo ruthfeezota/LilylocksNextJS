@@ -42,24 +42,30 @@ const featuredCards = [
     theme: "dark",
     imagePosition: "object-[62%_center]",
   },
-  {
-    image: "/sales/PonytailUnderTreeLilylocks.jpg",
-    imageAlt: "LilyLocks ready-to-ship ponytails holiday collection",
-    eyebrow: "PONYTAILS UNDER THE TREE",
-    title: (
-      <>
-        The Perfect Look. <br />
-        Ready to Ship. <br />
-        Just in Time.
-      </>
-    ),
-    description:
-      "Celebrate the season with 10% off select ready-to-ship LilyLocks Elite™ and Varsity™ ponytails. Shop available colors and styles while supplies last. Order by December 20.",
-    button: "Shop the Holiday Sale",
-    href: "/sale",
-    theme: "christmas",
-    imagePosition: "object-cover",
-  },
+
+
+
+{
+  image: "/sales/PonytailUnderTreeLilylocks.jpg",
+  imageAlt: "LilyLocks new ready-to-ship Elite and Varsity ponytails",
+  eyebrow: "INTRODUCING READY-TO-SHIP",
+  title: (
+    <>
+      Your Favorite <br />
+      Ponytails. <br />
+      Ready to Ship.
+    </>
+  ),
+  description:
+    "Meet the LilyLocks Ready-to-Ship Collection. Shop our new selection of Elite™ and Varsity™ ponytails in available colors and styles. Already made and ready to leave our studio within 2 business days.",
+  button: "Shop Ready-to-Ship",
+  href: "/ready-to-ship",
+  theme: "christmas",
+  imagePosition: "object-cover",
+},
+
+
+
 ];
 
 export default function Hero() {
@@ -94,7 +100,7 @@ export default function Hero() {
               {/* LIME SHIPPING BADGE */}
               {card.theme === "lime" && (
                 <div className="absolute right-3 top-3">
-                  <span className="inline-flex items-center rounded-full bg-[#ff0a8a] px-2.5 py-1 text-[18px] font-black uppercase tracking-[0.08em] text-white">
+                  <span className="inline-flex items-center rounded-full bg-[#ff0a8a] px-2.5 py-1 text-[18px] font-black uppercase tracking-[0.08em] text-black">
                     FAST SHIPPING
                   </span>
                 </div>
@@ -103,7 +109,7 @@ export default function Hero() {
               {/* CHRISTMAS SALE BADGE */}
               {card.theme === "christmas" && (
                 <div className="absolute right-3 top-3">
-                  <span className="inline-flex items-center rounded-full bg-[#B32632] px-3 py-1.5 text-sm font-black uppercase tracking-wider text-white shadow-md">
+                  <span className="inline-flex items-center rounded-full bg-[#B32632] px-3 py-1.5 text-sm font-black uppercase tracking-wider text-black shadow-md">
                     10% OFF
                   </span>
                 </div>
@@ -171,7 +177,7 @@ export default function Hero() {
                       : card.theme === "pink"
                         ? "text-white hover:text-black"
                         : card.theme === "christmas"
-                          ? "rounded-sm bg-[#B32632] px-4 py-3 text-[#FFF8EA] hover:bg-[#D4AF37] hover:text-[#174B35]"
+                          ? "rounded-full bg-[#174B35] px-4 py-3 text-[#FFF8EA] hover:bg-[#174B35] hover:text-[#D4AF37]"
                           : "text-black hover:text-[#ff0a8a]"
                   }`}
                 >

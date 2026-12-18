@@ -49,8 +49,8 @@ export default function SalesBanner() {
             </p>
 
             <Link
-              href="/sale"
-              className="mt-6 inline-flex w-fit items-center gap-3 bg-[#B52C3A] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#143D2B]"
+              href="/ready-to-ship"
+              className="mt-6 inline-flex w-fit items-center gap-3 bg-[#B52C3A] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#143D2B] rounded-full"
             >
               Shop the Sale
               <ArrowRight size={16} />
@@ -86,7 +86,7 @@ export default function SalesBanner() {
 
             <Link
               href="https://shop.lilylocks.com/products/gift-card"
-              className="mt-6 inline-flex w-fit items-center gap-3 bg-[#143D2B] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#B52C3A]"
+              className="mt-6 inline-flex w-fit items-center gap-3 bg-[#143D2B] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#B52C3A] rounded-full"
             >
               Shop Gift Cards
               <ArrowRight size={16} />
