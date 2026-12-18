@@ -18,7 +18,7 @@ const featuredCards = [
     description:
       "Double the volume. Double the fun. Meet the LilyLocks Pigtails — designed for standout cheer looks, competition days, and picture-perfect performances.",
     button: "SHOP PIGTAILS",
-    href: "https://shop.lilylocks.com/products/pigtails",
+    href: "lilylocksshop.square.site/product/pigtails-human-hair-hairpiece-set-of-2-/LFVCQ4JBPIPXDGZDLU5IWKYR",
     theme: "pink",
     imagePosition: "object-top",
   },

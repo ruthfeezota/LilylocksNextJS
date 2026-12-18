@@ -32,7 +32,7 @@ const navLinks = [
   },
   {
     label: "Ready to Ship",
-    href: "/sale",
+    href: "/ready-to-ship",
   },
 ];
 

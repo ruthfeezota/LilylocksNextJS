@@ -26,7 +26,7 @@ const approvedPonytail = {
   tease: "Extra Large Tease",
   style: "Curly",
   vibe: "Capital Cheer-approved competition styling.",
-  link: "https://shop.lilylocks.com/products/varsitypro",
+  link: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/C6H4NRCQ3THABDAAG3ZBIGNX?cs=true&cst=custom",
 };
 
 const requirements = [

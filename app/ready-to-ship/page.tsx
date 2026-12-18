@@ -1,7 +1,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, PackageCheck, Clock3, CheckCircle2 } from "lucide-react";
 
 const availablePonytails = [
   {
@@ -11,62 +11,29 @@ const availablePonytails = [
     price: 179.99,
     color: "Black",
     bun: "Medium Bun",
-    image: "/sales/Lilylockssales.png",
+    image: "/ponytails/DarkBrown18inlilylocks.png",
   },
-  {
-    id: 2,
-    quantity: 3,
-    name: 'Elite™ 18" Ponytail',
-    price: 179.99,
-    color: "Medium Brown",
-    bun: "Medium Bun",
-    image: "/sales/Lilylockssales.png",
-  },
+
   {
     id: 3,
-    quantity: 3,
+    quantity: 1,
     name: 'Varsity™ 14" Ponytail',
     price: 149.99,
     color: "Medium Brown",
     bun: "Medium Bun",
-    image: "/sales/Lilylockssales.png",
+    image: "/ponytails/14in_lilylocks_ponytail.png",
   },
   {
     id: 4,
-    quantity: 3,
-    name: 'Elite™ 18" Ponytail',
-    price: 179.99,
-    color: "Honey Brown",
-    bun: "Medium Bun",
-    image: "/sales/Lilylockssales.png",
-  },
-  {
-    id: 5,
-    quantity: 3,
+    quantity: 1,
     name: 'Varsity™ 14" Ponytail',
     price: 149.99,
-    color: "Honey Brown",
+    color: "Dark Blonde",
     bun: "Medium Bun",
-    image: "/sales/Lilylockssales.png",
+    image: "/ponytails/14in_lilylocks_ponytail.png",
   },
-  {
-    id: 6,
-    quantity: 2,
-    name: 'Elite™ 18" Ponytail',
-    price: 179.99,
-    color: "Honey Blonde",
-    bun: "Medium Bun",
-    image: "/sales/Lilylockssales.png",
-  },
-  {
-    id: 7,
-    quantity: 2,
-    name: 'Varsity™ 14" Ponytail',
-    price: 149.99,
-    color: "Honey Blonde",
-    bun: "Medium Bun",
-    image: "/sales/Lilylockssales.png",
-  },
+
+
 ];
 
 const totalAvailable = availablePonytails.reduce(
@@ -74,93 +41,112 @@ const totalAvailable = availablePonytails.reduce(
   0
 );
 
-const salePrice = (price: number) => (price * 0.9).toFixed(2);
+const readyToShipUrl =
+  "https://lilylocksshop.square.site/ready-to-ship";
 
-const saleCollectionUrl =
-  "https://shop.lilylocks.com/collections/ready-to-ship";
-
-export default function PonytailsUnderTheTreePage() {
+export default function ReadyToShipPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-white text-[#171717]">
 
-      {/* HERO + AVAILABLE INVENTORY */}
-      <section id="shop-sale" className="bg-white">
+      {/* HERO SECTION */}
+      <section className="bg-white">
 
-        {/* FULL-WIDTH HERO */}
         <div className="relative mb-12 flex min-h-[420px] w-full items-center justify-center overflow-hidden bg-[#fff0f7] text-center md:min-h-[600px]">
 
           <Image
             src="/sales/PonytailUnderTreeLilylocks.jpg"
-            alt="LilyLocks Ponytails Under the Tree holiday collection"
+            alt="LilyLocks ready-to-ship ponytails"
             fill
             priority
             sizes="100vw"
             className="object-cover object-top"
           />
 
-          <div className="absolute inset-0 bg-black/35" />
+          <div className="absolute inset-0 bg-black/40" />
 
           <div className="relative z-10 px-5 py-16 md:px-12">
 
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.35em] text-white">
+              The LilyLocks Ready-to-Ship Collection
+            </p>
+
             <h1 className="heading-font text-3xl font-black uppercase leading-[0.95] text-white md:text-5xl lg:text-8xl">
-              Ponytails
+              Ready When
               <span className="block text-[#ff0a8a]">
-                Under the Tree
+                You Are.
               </span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-base font-medium leading-relaxed text-white md:text-lg">
-              Your next competition look is ready to ship.
-              Shop select LilyLocks ponytails and enjoy 10% off
-              available styles.
+              Your next competition look is ready. Shop our selection
+              of handcrafted ponytails that are already made and ready
+              to ship. No custom production wait. Just great hair.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
 
-              <span className="bg-[#E8FF00] px-5 py-3 text-sm font-black uppercase tracking-widest text-black">
-                10% OFF
-              </span>
-
-              <span className="text-sm font-bold uppercase tracking-wider text-white">
-                Order by December 20
+              <span className="inline-flex items-center gap-2 bg-[#E8FF00] px-5 py-3 text-sm font-black uppercase tracking-wider text-black rounded-full">
+                <PackageCheck size={18} />
+                Ships Within 2 Business Days
               </span>
 
             </div>
 
-            <Link
-              href="#available-inventory"
-              className="mt-8 inline-flex items-center gap-3 bg-white px-8 py-4 text-sm font-black uppercase tracking-widest text-black transition hover:bg-[#E8FF00]"
-            >
-              Shop Available Ponytails
-              <ArrowRight size={18} />
-            </Link>
-
           </div>
         </div>
 
-        {/* INVENTORY */}
+        {/* INVENTORY SECTION */}
         <div className="mx-auto max-w-7xl px-5 pb-16 md:px-8">
 
           {/* INVENTORY HEADER */}
           <div
             id="available-inventory"
-            className="mb-8 flex scroll-mt-8 flex-col justify-between gap-3 border-b border-gray-200 pb-5 sm:flex-row sm:items-end"
+            className="mb-8 flex scroll-mt-8 flex-col justify-between gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-end"
           >
             <div>
 
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#ff0a8a]">
-                The Holiday Collection
+                Shop In-Stock Styles
               </p>
 
               <h2 className="heading-font mt-2 text-3xl font-black uppercase md:text-4xl">
-                Available Now
+                Ready to Ship
               </h2>
+
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-500">
+                Already made and available now. Find your perfect
+                style and get your order on its way.
+              </p>
 
             </div>
 
             <p className="text-sm font-semibold text-gray-500">
               {totalAvailable} ponytails available · 7 styles
             </p>
+
+          </div>
+
+          {/* SHIPPING MESSAGE */}
+          <div className="mb-10 flex flex-col gap-3 border border-pink-100 bg-[#fff0f7] p-5 sm:flex-row sm:items-center sm:justify-between">
+
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-white text-[#ff0a8a]">
+                <PackageCheck size={24} />
+              </div>
+
+              <div>
+                <p className="text-sm font-black uppercase tracking-wide">
+                  Fast Fulfillment
+                </p>
+                <p className="mt-1 text-sm text-gray-600">
+                  Ready-to-ship orders leave our studio within 2 business days.
+                </p>
+              </div>
+            </div>
+
+            <span className="text-xs font-bold uppercase tracking-wider text-[#ff0a8a]">
+              No Custom Production Wait
+            </span>
 
           </div>
 
@@ -186,7 +172,7 @@ export default function PonytailsUnderTheTreePage() {
                   />
 
                   <span className="absolute left-4 top-4 bg-[#E8FF00] px-3 py-2 text-xs font-black uppercase tracking-wider text-black">
-                    10% OFF
+                    Ready to Ship
                   </span>
 
                   <span className="absolute bottom-4 right-4 bg-[#ff0a8a] px-3 py-2 text-xs font-black uppercase tracking-wider text-white">
@@ -233,42 +219,42 @@ export default function PonytailsUnderTheTreePage() {
 
                   </div>
 
-                  {/* PRICING */}
+                  {/* REGULAR PRICING */}
                   <div className="mt-5 border-t border-gray-100 pt-4">
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-2xl font-black text-[#ff0a8a]">
+                      ${item.price.toFixed(2)}
+                    </span>
 
-                      <span className="text-2xl font-black text-[#ff0a8a]">
-                        ${salePrice(item.price)}
+                    <div className="mt-3 flex items-center gap-2">
+                      <CheckCircle2
+                        size={16}
+                        className="text-green-600"
+                      />
+
+                      <span className="text-xs font-bold uppercase tracking-wider text-green-700">
+                        In Stock
                       </span>
-
-                      <span className="text-sm text-gray-400 line-through">
-                        ${item.price.toFixed(2)}
-                      </span>
-
-                      <span className="bg-[#E8FF00] px-2 py-1 text-[10px] font-black uppercase text-black">
-                        Save 10%
-                      </span>
-
                     </div>
 
-                    <p className="mt-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                      Ready to Ship
+                    <p className="mt-2 flex items-center gap-2 text-xs text-gray-500">
+                      <Clock3 size={14} />
+                      Ships within 2 business days
                     </p>
 
                     <p className="mt-1 text-xs text-gray-500">
-                      {item.quantity} units remaining
+                      {item.quantity} units available
                     </p>
 
                   </div>
 
-                  {/* BUY NOW */}
+                  {/* SHOP BUTTON */}
                   <Link
-                    href={saleCollectionUrl}
+                    href={readyToShipUrl}
                     className="mt-5 flex w-full items-center justify-center gap-2 bg-[#ff0a8a] px-5 py-4 text-sm font-black uppercase tracking-widest text-white transition hover:bg-black"
                   >
-                    Buy Now
-                   
+                    Shop This Style
+                    <ArrowRight size={16} />
                   </Link>
 
                 </div>
@@ -282,14 +268,16 @@ export default function PonytailsUnderTheTreePage() {
           {/* INVENTORY CTA */}
           <div className="mt-12 text-center">
 
-           
+            <p className="text-sm text-gray-500">
+              Looking for something different?
+            </p>
 
             <Link
               href="/ponytails"
-              className="mt-6 inline-flex items-center gap-3 bg-[#ff0a8a] px-8 py-4 text-sm font-black uppercase tracking-widest text-white transition hover:bg-black"
+              className="mt-5 inline-flex items-center gap-3 bg-[#ff0a8a] px-8 py-4 text-sm font-black uppercase tracking-widest text-white transition hover:bg-black"
             >
-              Shop ponytails
-             
+              Explore All Ponytails
+              <ArrowRight size={18} />
             </Link>
 
           </div>
@@ -297,28 +285,67 @@ export default function PonytailsUnderTheTreePage() {
         </div>
       </section>
 
-      {/* HOLIDAY PROMOTION */}
+      {/* FAST SHIPPING SECTION */}
       <section className="bg-[#ff0a8a] px-6 py-16 text-center text-white">
 
         <div className="mx-auto max-w-4xl">
 
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/80">
-            A Little Holiday Magic
+            Skip the Wait
           </p>
 
           <h2 className="heading-font mt-4 text-4xl font-black uppercase md:text-6xl">
-            10% Off Select Styles
+            No Wait. Just Great Hair.
           </h2>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">
-            Shop select ready-to-ship Varsity™ and Elite™ ponytails.
-            These styles are already made, so you can skip the
-            custom production wait.
+            Your competition look shouldn't require weeks of waiting.
+            Our ready-to-ship collection features pre-made ponytails
+            available to order and ship within 2 business days.
           </p>
 
-          <p className="mt-7 text-sm font-bold uppercase tracking-[0.2em]">
-            Available while supplies last
-          </p>
+          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
+
+            <div>
+              <PackageCheck
+                size={32}
+                className="mx-auto mb-3"
+              />
+              <h3 className="text-sm font-black uppercase tracking-wider">
+                Already Made
+              </h3>
+              <p className="mt-2 text-sm text-white/80">
+                Shop ponytails that are already in stock.
+              </p>
+            </div>
+
+            <div>
+              <Clock3
+                size={32}
+                className="mx-auto mb-3"
+              />
+              <h3 className="text-sm font-black uppercase tracking-wider">
+                Fast Fulfillment
+              </h3>
+              <p className="mt-2 text-sm text-white/80">
+                Orders ship within 2 business days.
+              </p>
+            </div>
+
+            <div>
+              <CheckCircle2
+                size={32}
+                className="mx-auto mb-3"
+              />
+              <h3 className="text-sm font-black uppercase tracking-wider">
+                Competition Ready
+              </h3>
+              <p className="mt-2 text-sm text-white/80">
+                Get your look ready for the big stage.
+              </p>
+            </div>
+
+          </div>
 
         </div>
       </section>
@@ -353,20 +380,21 @@ export default function PonytailsUnderTheTreePage() {
           <h2 className="heading-font text-4xl font-black uppercase text-[#171717] md:text-6xl">
             Your Next Look
             <span className="block text-[#ff0a8a]">
-              Is Waiting
+              Is Ready.
             </span>
           </h2>
 
           <p className="mx-auto mt-6 max-w-2xl text-gray-600">
-            Shop the available LilyLocks ponytails before your
-            favorite style sells out.
+            Find your perfect ponytail, place your order, and get
+            ready to shine. Your ready-to-ship ponytail can leave
+            our studio within 2 business days.
           </p>
 
           <Link
             href="#available-inventory"
             className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#E8FF00] px-8 py-4 text-sm font-black uppercase tracking-widest text-black transition hover:bg-[#ff0a8a] hover:text-white"
           >
-            Shop The Sale
+            Shop Ready-to-Ship
             <ArrowRight size={18} />
           </Link>
 

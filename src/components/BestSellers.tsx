@@ -14,7 +14,7 @@ const bestSellers = [
     price: "$179.99",
     reviews: 124,
     button: "Shop Now",
-    href: "https://shop.lilylocks.com/products/elite",
+    href: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/HUKTERVGHR63X3TIPTCCRJUY?cs=true&cst=custom",
   },
   {
     name: "Varsity™",
@@ -25,7 +25,7 @@ const bestSellers = [
     price: "$149.99",
     reviews: 98,
     button: "Shop Now",
-    href: "https://shop.lilylocks.com/products/varsity",
+    href: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/C6H4NRCQ3THABDAAG3ZBIGNX?cs=true&cst=custom",
   },
   {
     name: "TwinStar™",
@@ -36,7 +36,7 @@ const bestSellers = [
     price: "$139.99",
     reviews: 75,
     button: "Shop Now",
-    href: "https://shop.lilylocks.com/products/pigtails",
+    href: "lilylocksshop.square.site/product/pigtails-human-hair-hairpiece-set-of-2-/LFVCQ4JBPIPXDGZDLU5IWKYR",
   },
   {
     name: "Rookie™",
@@ -47,7 +47,7 @@ const bestSellers = [
     price: "$99.99",
     reviews: 86,
     button: "Shop Now",
-    href: "https://shop.lilylocks.com/products/rookie",
+    href: "https://lilylocksshop.square.site/product/the-rookie-10-cheerleading-ponytail/HFG4573Z54THUPEGNMAYM6JN?cs=true&cst=custom",
   },
 ];
 
