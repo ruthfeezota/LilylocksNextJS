@@ -1,8 +1,8 @@
+
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import emailjs from "@emailjs/browser";
 
 import {
   ChevronDown,
@@ -12,12 +12,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+
 import WholesalePolicies from "@/src/components/WholesalePolicies";
-
-const SERVICE_ID = "service_55uypx6";
-const TEMPLATE_ID = "template_z0m3j7o";
-const PUBLIC_KEY = "MIXNv9Ve6nyUOUlcy";
-
 
 const faqGroups = [
   {
@@ -37,7 +33,6 @@ const faqGroups = [
       },
     ],
   },
-
   {
     title: "Team Orders",
     questions: [
@@ -55,7 +50,6 @@ const faqGroups = [
       },
     ],
   },
-
   {
     title: "Shipping & Support",
     questions: [
@@ -65,7 +59,7 @@ const faqGroups = [
       },
       {
         q: "How do I contact LilyLocks?",
-        a: "You can use the contact form below for support, team orders, or color matching help.",
+        a: "Email our team at sales@lilylocks.com for support, team orders, or color matching help.",
       },
     ],
   },
@@ -73,50 +67,18 @@ const faqGroups = [
 
 export default function ContactPage() {
   const [openItem, setOpenItem] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-
-  const formRef = useRef<HTMLFormElement>(null);
-
 
   const toggleFAQ = (id: string) => {
     setOpenItem(openItem === id ? null : id);
   };
 
-  const handleSubmit = async (
-  e: React.FormEvent<HTMLFormElement>
-) => {
-  e.preventDefault();
-
-  if (!formRef.current) return;
-
-  setIsSending(true);
-
-  try {
-    await emailjs.sendForm(
-      SERVICE_ID,
-      TEMPLATE_ID,
-      formRef.current,
-      {
-        publicKey: PUBLIC_KEY,
-      }
-    );
-
-    setSubmitted(true);
-    formRef.current.reset();
-  } catch (err) {
-    console.error("EmailJS Error:", err);
-    alert("Something went wrong. Please try again.");
-  } finally {
-    setIsSending(false);
-  }
-};
-
   return (
     <main className="bg-black text-white">
+
       {/* HERO */}
       <section className="relative overflow-hidden bg-[#0052cc] px-6 py-28">
         <div className="mx-auto max-w-7xl text-center">
+
           <p className="mb-4 text-sm uppercase tracking-[0.25em] text-white/70">
             LilyLocks Support
           </p>
@@ -134,19 +96,23 @@ export default function ContactPage() {
             request team help, or ask about
             custom color matching.
           </p>
+
         </div>
       </section>
 
       {/* FAQ */}
       <section className="bg-black px-6 py-24">
         <div className="mx-auto max-w-5xl space-y-20">
+
           {faqGroups.map((group) => (
             <div key={group.title}>
+
               <h2 className="heading-font text-4xl uppercase text-[#E8FF00] md:text-5xl">
                 {group.title}
               </h2>
 
               <div className="mt-10 space-y-5">
+
                 {group.questions.map((item, index) => {
                   const id = `${group.title}-${index}`;
                   const isOpen = openItem === id;
@@ -156,6 +122,7 @@ export default function ContactPage() {
                       key={id}
                       className="overflow-hidden rounded-[30px] border border-white/10 bg-[#141414]"
                     >
+
                       <button
                         onClick={() => toggleFAQ(id)}
                         className="flex w-full items-center justify-between px-8 py-7 text-left"
@@ -179,20 +146,28 @@ export default function ContactPage() {
                           {item.a}
                         </div>
                       )}
+
                     </div>
                   );
                 })}
+
               </div>
             </div>
           ))}
+
         </div>
       </section>
 
       {/* CONTACT SECTION */}
-      <section className="bg-[#ff0a8a] px-6 py-24" id="contact-form">
+      <section
+        className="bg-[#ff0a8a] px-6 py-24"
+        id="contact-form"
+      >
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2">
-          {/* LEFT */}
+
+          {/* LEFT SIDE */}
           <div>
+
             <div className="inline-flex items-center gap-3 rounded-full bg-black px-5 py-3 text-sm font-bold uppercase tracking-[0.15em]">
               <Sparkles size={20} />
               Contact Support
@@ -205,14 +180,17 @@ export default function ContactPage() {
             </h2>
 
             <p className="mt-8 max-w-xl text-xl leading-relaxed text-white/90">
-              Reach out for team orders,
+              Have questions about team orders,
               color matching, product support,
-              or general LilyLocks questions.
+              or anything LilyLocks?
+              We'd love to hear from you.
             </p>
 
-            {/* Support Cards */}
+            {/* SUPPORT CARDS */}
             <div className="mt-12 grid gap-6">
+
               <div className="rounded-[32px] bg-black p-8">
+
                 <Mail
                   size={28}
                   className="text-[#E8FF00]"
@@ -225,9 +203,11 @@ export default function ContactPage() {
                 <p className="mt-4 text-white/75">
                   sales@lilylocks.com
                 </p>
+
               </div>
 
               <div className="rounded-[32px] bg-black p-8">
+
                 <Users
                   size={28}
                   className="text-[#E8FF00]"
@@ -241,9 +221,11 @@ export default function ContactPage() {
                   Team Ordering available for
                   gyms, schools, and coaches.
                 </p>
+
               </div>
 
               <div className="rounded-[32px] bg-black p-8">
+
                 <ShieldCheck
                   size={28}
                   className="text-[#E8FF00]"
@@ -257,136 +239,81 @@ export default function ContactPage() {
                   We aim to respond within
                   1–2 business days.
                 </p>
+
               </div>
+
             </div>
           </div>
 
-          {/* FORM */}
-          {submitted && (
-  <div className="mb-8 rounded-[24px] border border-[#E8FF00] bg-[#E8FF00]/10 p-6 text-center">
-    <p className="font-bold text-[#E8FF00]">
-      🎉 Thank you! Your message has been sent.
-    </p>
+          {/* EMAIL CONTACT CARD */}
+          <div className="flex flex-col justify-center rounded-[40px] bg-black p-8 md:p-12">
 
-    <p className="mt-2 text-white/80">
-      We&#39;ll get back to you within 1–2 business days.
-    </p>
-  </div>
-)}
+            <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-[#E8FF00] text-black">
+              <Mail size={30} />
+            </div>
 
-{/* FORM */}
-<div className="rounded-[40px] bg-black p-8 md:p-12">
+            <h2 className="heading-font text-4xl uppercase md:text-5xl">
+              Let's Talk!
+            </h2>
 
-  <h2 className="heading-font text-4xl uppercase md:text-5xl">
-    Send A Message
-  </h2>
+            <p className="mt-5 text-lg leading-relaxed text-white/75">
+              Have a question or need assistance?
+              Our team is happy to help.
+              Send us an email and we'll get back
+              to you within 1–2 business days.
+            </p>
 
-  <p className="mt-5 text-white/75">
-    Fill out the form below and our team
-    will get back to you.
-  </p>
+            <div className="mt-10 rounded-2xl border border-white/15 bg-[#1d1d1d] p-6">
 
-  {submitted && (
-    <div className="mt-8 rounded-[24px] border-2 border-[#E8FF00] bg-[#E8FF00]/10 p-6 text-center">
-      <p className="font-bold text-[#E8FF00]">
-        🎉 Thank you! Your message has been sent.
-      </p>
+              <p className="mb-3 text-sm uppercase tracking-widest text-white/50">
+                Email Us At
+              </p>
 
-      <p className="mt-2 text-white/80">
-        We&#39;s get back to you within 1–2 business days.
-      </p>
-    </div>
-  )}
+              <a
+                href="mailto:sales@lilylocks.com"
+                className="break-all text-xl font-bold text-[#E8FF00] transition hover:text-white md:text-2xl"
+              >
+                sales@lilylocks.com
+              </a>
 
-  <form
-    ref={formRef}
-    onSubmit={handleSubmit}
-    className="mt-10 space-y-5"
-  >
-    <input
-      type="text"
-      name="from_name"
-      required
-      placeholder="Full Name"
-      className="w-full rounded-2xl border-2 border-white/20 bg-[#1d1d1d] px-5 py-4 text-white placeholder:text-gray-400 outline-none transition focus:border-[#E8FF00]"
-    />
+            </div>
 
-    <input
-      type="email"
-      name="reply_to"
-      required
-      placeholder="Email Address"
-      className="w-full rounded-2xl border-2 border-white/20 bg-[#1d1d1d] px-5 py-4 text-white placeholder:text-gray-400 outline-none transition focus:border-[#E8FF00]"
-    />
+            <a
+              href="mailto:sales@lilylocks.com"
+              className="mt-8 inline-flex w-fit items-center gap-3 rounded-full bg-[#E8FF00] px-8 py-4 text-lg font-bold text-black transition hover:scale-105"
+            >
+              Email Our Team
+              <ArrowRight size={20} />
+            </a>
 
-    <input
-      type="text"
-      name="team_name"
-      placeholder="Team / Gym Name (Optional)"
-      className="w-full rounded-2xl border-2 border-white/20 bg-[#1d1d1d] px-5 py-4 text-white placeholder:text-gray-400 outline-none transition focus:border-[#E8FF00]"
-    />
+            <p className="mt-8 text-sm text-white/40">
+              For team orders, wholesale inquiries,
+              product questions, and customer support.
+            </p>
 
-    <select
-      name="inquiry_type"
-      required
-      className="w-full rounded-2xl border-2 border-white/20 bg-[#1d1d1d] px-5 py-4 text-white outline-none transition focus:border-[#E8FF00]"
-    >
-      <option value="">
-        Select Inquiry Type
-      </option>
+            {/*
+              CONTACT FORM TEMPORARILY DISABLED.
 
-      <option value="General Question">
-        General Question
-      </option>
+              The previous EmailJS contact form is
+              intentionally commented out while we
+              work on the spam verification system.
 
-      <option value="Team Order">
-        Team Order
-      </option>
+              Restore the form here when ready.
+            */}
 
-      <option value="Color Match Help">
-        Color Match Help
-      </option>
+          </div>
 
-      <option value="Shipping Support">
-        Shipping Support
-      </option>
-
-      <option value="Product Support">
-        Product Support
-      </option>
-    </select>
-
-    <textarea
-      name="message"
-      rows={6}
-      required
-      placeholder="Tell us how we can help..."
-      className="w-full rounded-2xl border-2 border-white/20 bg-[#1d1d1d] px-5 py-4 text-white placeholder:text-gray-400 outline-none transition focus:border-[#E8FF00]"
-    />
-
-    <button
-      type="submit"
-      disabled={isSending}
-      className="inline-flex items-center gap-3 rounded-full bg-[#E8FF00] px-8 py-4 text-lg font-bold text-black transition hover:scale-105 disabled:opacity-60"
-    >
-      {isSending ? "Sending..." : "Send Message"}
-
-      <ArrowRight size={20} />
-    </button>
-  </form>
-</div>
         </div>
-
-
-
-
       </section>
-<span id="wholesale-policies" >
-      <WholesalePolicies />
+
+      {/* WHOLESALE POLICIES */}
+      <span id="wholesale-policies">
+        <WholesalePolicies />
       </span>
 
       {/* FINAL CTA */}
       <section className="bg-[#E8FF00] px-6 py-24 text-center text-black">
+
         <h2 className="heading-font text-5xl uppercase md:text-7xl">
           Built For The
           <br />
@@ -406,7 +333,9 @@ export default function ContactPage() {
           Shop LilyLocks Ponytails & Bows
           <ArrowRight size={20} />
         </Link>
+
       </section>
+
     </main>
   );
 }

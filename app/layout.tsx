@@ -35,7 +35,7 @@ export default function RootLayout({
         className={`${holtwood.variable} ${montserrat.variable} bg-black text-white antialiased`}
       >
         <Navbar />
-        <LilyLocksPopup />
+        {/* <LilyLocksPopup /> */}
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>

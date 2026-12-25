@@ -14,7 +14,6 @@ export default function Home() {
   return (
     <main className="w-full max-w-[100vw] min-w-0 overflow-x-hidden">
       <Hero />
-      
       <BestSellers />
      <SalesBanner />
       {/* <ShopByNeed /> */}
