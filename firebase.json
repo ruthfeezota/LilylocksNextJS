@@ -6,25 +6,6 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
-    ],
-    "redirects": [
-      { "source": "/about", "destination": "/", "type": 302 },
-      { "source": "/apply", "destination": "/", "type": 302 },
-      { "source": "/blackwatch", "destination": "/", "type": 302 },
-      { "source": "/CapitalCheer", "destination": "/", "type": 302 },
-      { "source": "/cheer-bows", "destination": "/", "type": 302 },
-      { "source": "/color-match", "destination": "/", "type": 302 },
-      { "source": "/contact", "destination": "/", "type": 302 },
-      { "source": "/faq", "destination": "/", "type": 302 },
-      { "source": "/hair-care-guide", "destination": "/", "type": 302 },
-      { "source": "/ponytails", "destination": "/", "type": 302 },
-      { "source": "/ready-to-ship", "destination": "/", "type": 302 },
-      { "source": "/shop", "destination": "/", "type": 302 },
-      { "source": "/shop/**", "destination": "/", "type": 302 },
-      { "source": "/team-cheer-bow-sale", "destination": "/", "type": 302 },
-      { "source": "/team-orders", "destination": "/", "type": 302 },
-      { "source": "/team-orders/**", "destination": "/", "type": 302 },
-      { "source": "/team-partnership", "destination": "/", "type": 302 }
     ]
   }
 }
