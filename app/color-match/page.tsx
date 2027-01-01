@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const shades = [
   {
-    name: "Jet Black",
+    name: "Black",
     image1: "/color-match/jet_black.png",
     image2: "/color-match/jet_black.png",
     bestFor:
@@ -18,13 +18,13 @@ const shades = [
     bestFor:
       "A rich espresso brown that's ideal for deep brunettes with little to no warmth.",
   },
-  {
-    name: "Ash Brown",
-    image1: "/color-match/ash_brown.png",
-    image2: "/color-match/ash_brown.png",
-    bestFor:
-      "A cool-toned medium brown with smoky undertones, perfect for ash brunette hair colors.",
-  },
+  // {
+  //   name: "Ash Brown",
+  //   image1: "/color-match/ash_brown.png",
+  //   image2: "/color-match/ash_brown.png",
+  //   bestFor:
+  //     "A cool-toned medium brown with smoky undertones, perfect for ash brunette hair colors.",
+  // },
   {
     name: "Medium Brown",
     image1: "/color-match/medium_brown.png",
@@ -39,13 +39,13 @@ const shades = [
     bestFor:
       "A warm golden brown with honey highlights for brunettes who want soft dimension and warmth.",
   },
-  {
-    name: "Dark Blonde",
-    image1: "/color-match/dark_blonde.png",
-    image2: "/color-match/dark_blonde.png",
-    bestFor:
-      "A natural dark blonde with subtle beige undertones, perfect for darker blonde and light brunette hair.",
-  },
+  // {
+  //   name: "Dark Blonde",
+  //   image1: "/color-match/dark_blonde.png",
+  //   image2: "/color-match/dark_blonde.png",
+  //   bestFor:
+  //     "A natural dark blonde with subtle beige undertones, perfect for darker blonde and light brunette hair.",
+  // },
   {
     name: "Honey Blonde",
     image1: "/color-match/honey_blonde.png",
@@ -53,27 +53,27 @@ const shades = [
     bestFor:
       "A warm golden blonde with radiant honey tones that complements golden and sun-kissed blondes.",
   },
-  {
-    name: "Beige Blonde",
-    image1: "/color-match/beige_blonde.png",
-    image2: "/color-match/beige_blonde.png",
-    bestFor:
-      "A soft neutral blonde that balances warm and cool tones for a natural, creamy blonde finish.",
-  },
-  {
-    name: "Ash Blonde",
-    image1: "/color-match/ash_blonde.png",
-    image2: "/color-match/ash_blonde.png",
-    bestFor:
-      "A cool light blonde with silvery undertones that's perfect for icy or ash blonde hair colors.",
-  },
-  {
-    name: "Platinum Blonde",
-    image1: "/color-match/platinum_blonde.png",
-    image2: "/color-match/platinum_blonde.png",
-    bestFor:
-      "An ultra-light platinum blonde with bright icy tones for the lightest blonde shades.",
-  },
+  // {
+  //   name: "Beige Blonde",
+  //   image1: "/color-match/beige_blonde.png",
+  //   image2: "/color-match/beige_blonde.png",
+  //   bestFor:
+  //     "A soft neutral blonde that balances warm and cool tones for a natural, creamy blonde finish.",
+  // },
+  // {
+  //   name: "Ash Blonde",
+  //   image1: "/color-match/ash_blonde.png",
+  //   image2: "/color-match/ash_blonde.png",
+  //   bestFor:
+  //     "A cool light blonde with silvery undertones that's perfect for icy or ash blonde hair colors.",
+  // },
+  // {
+  //   name: "Platinum Blonde",
+  //   image1: "/color-match/platinum_blonde.png",
+  //   image2: "/color-match/platinum_blonde.png",
+  //   bestFor:
+  //     "An ultra-light platinum blonde with bright icy tones for the lightest blonde shades.",
+  // },
 ];
 export default function ColorMatchPage() {
   const [selectedShade, setSelectedShade] = useState(shades[0]);

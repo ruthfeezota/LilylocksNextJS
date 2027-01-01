@@ -43,7 +43,7 @@ const packages = {
     bestFor:
       "Elite gyms, national-level teams, premium programs.",
     pricing: "Premium quote based on scale + customization.",
-    image: "/elite-program.png",
+    image: "/ponytails/elite.jpg",
     link: "/shop/elite",
   },
 };

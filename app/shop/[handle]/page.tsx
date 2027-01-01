@@ -233,14 +233,14 @@ export default async function ProductPage({
               {[
                 { name: "Jet Black", color: "#111111" },
                 { name: "Dark Brown", color: "#2B1B17" },
-                { name: "Ash Brown", color: "#7A5848" },
+                // { name: "Ash Brown", color: "#7A5848" },
                 { name: "Medium Brown", color: "#6B4A3B" },
                 { name: "Honey Brown", color: "#A87B4F" },
-                { name: "Dark Blonde", color: "#8A755F" },
+                // { name: "Dark Blonde", color: "#8A755F" },
                 { name: "Honey Blonde", color: "#D6B06F" },
-                { name: "Beige Blonde", color: "#E2C79A" },
-                { name: "Ash Blonde", color: "#A7A7A7" },
-                { name: "Platinum Blonde", color: "#F2E8D5" },
+                // { name: "Beige Blonde", color: "#E2C79A" },
+                // { name: "Ash Blonde", color: "#A7A7A7" },
+                // { name: "Platinum Blonde", color: "#F2E8D5" },
               ].map((shade) => (
                 <div
                   key={shade.name}

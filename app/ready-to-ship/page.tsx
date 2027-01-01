@@ -48,7 +48,7 @@ const availablePonytails: Ponytail[] = [
     productUrl: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
   },
   {
-    id: 3,
+    id: 2,
     quantity: 1,
     name: 'Varsity™ 14" Ponytail',
     collection: "Varsity",
@@ -61,6 +61,20 @@ const availablePonytails: Ponytail[] = [
     productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
   },
   {
+    id: 3,
+    quantity: 1,
+    name: 'Varsity™ 14" Ponytail',
+    collection: "Varsity",
+    length: "14 inches",
+    price: 149.99,
+    color: "Dark Blonde",
+    bun: "MEDIUM BUN",
+    image: "/ponytails/14in_lilylocks_ponytail.png",
+    hoverImage: "/color-match/dark_blonde.png",
+    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
+  },
+
+    {
     id: 4,
     quantity: 1,
     name: 'Varsity™ 14" Ponytail',
@@ -73,6 +87,63 @@ const availablePonytails: Ponytail[] = [
     hoverImage: "/color-match/dark_blonde.png",
     productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
   },
+
+
+    {
+    id: 5,
+    quantity: 1,
+    name: 'Varsity™ 14" Ponytail',
+    collection: "Varsity",
+    length: "14 inches",
+    price: 149.99,
+    color: "Dark Blonde",
+    bun: "MEDIUM BUN",
+    image: "/ponytails/14in_lilylocks_ponytail.png",
+    hoverImage: "/color-match/dark_blonde.png",
+    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
+  },
+
+   {
+    id: 6,
+    quantity: 2,
+    name: 'Elite™ 18" Ponytail',
+    collection: "Elite",
+    length: "18 inches",
+    price: 179.99,
+    color: "Jet Black",
+    bun: "MEDIUM BUN",
+    image: "/ponytails/DarkBrown18inlilylocks.png",
+    hoverImage: "/color-match/jet_black.png",
+    productUrl: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
+  },
+
+    {
+    id: 7,
+    quantity: 1,
+    name: 'Varsity™ 14" Ponytail',
+    collection: "Varsity",
+    length: "14 inches",
+    price: 149.99,
+    color: "Dark Blonde",
+    bun: "MEDIUM BUN",
+    image: "/ponytails/14in_lilylocks_ponytail.png",
+    hoverImage: "/color-match/dark_blonde.png",
+    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
+  },
+
+ {
+    id: 8,
+    quantity: 2,
+    name: 'Elite™ 18" Ponytail',
+    collection: "Elite",
+    length: "18 inches",
+    price: 179.99,
+    color: "Jet Black",
+    bun: "MEDIUM BUN",
+    image: "/ponytails/DarkBrown18inlilylocks.png",
+    hoverImage: "/color-match/jet_black.png",
+    productUrl: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
+  },
 ];
 
 /* =========================================
@@ -82,14 +153,14 @@ const availablePonytails: Ponytail[] = [
 const colorOptions = [
   "Jet Black",
   "Dark Brown",
-  "Ash Brown",
+  // "Ash Brown",
   "Medium Brown",
   "Honey Brown",
-  "Dark Blonde",
+  // "Dark Blonde",
   "Honey Blonde",
-  "Beige Blonde",
-  "Ash Blonde",
-  "Platinum Blonde",
+  // "Beige Blonde",
+  // "Ash Blonde",
+  // "Platinum Blonde",
 ];
 
 const collectionOptions = ["Elite", "Varsity"];
@@ -443,12 +514,12 @@ export default function ReadyToShipPage() {
 
       <section className="relative flex min-h-[340px] items-center justify-center overflow-hidden bg-[#fff0f7] text-center md:min-h-[440px]">
         <Image
-          src="/sales/PonytailUnderTreeLilylocks.jpg"
+          src="/hero-cheer5.png"
           alt="LilyLocks ready-to-ship ponytail collection"
           fill
           priority
           sizes="100vw"
-          className="object-cover object-top"
+          className="object-cover"
         />
 
         <div className="absolute inset-0 bg-black/40" />

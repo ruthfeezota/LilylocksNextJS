@@ -5,16 +5,16 @@ import Link from "next/link";
 import { CheckCircle, Trophy, Mail, ArrowUpRight } from "lucide-react";
 
 const shades = [
-  { name: "Jet Black", image1: "/color-match/jet_black.png", bestFor: "A classic jet-black shade for a deep, rich, glossy look." },
+  { name: "Natural Black", image1: "/color-match/jet_black.png", bestFor: "A classic jet-black shade for a deep, rich, glossy look." },
   { name: "Dark Brown", image1: "/color-match/dark_brown.png", bestFor: "A deep brunette shade for naturally dark brown hair." },
   { name: "Medium Brown", image1: "/color-match/medium_brown.png", bestFor: "A natural medium brown shade for classic brunette tones." },
-  { name: "Ash Brown", image1: "/color-match/ash_brown.png", bestFor: "A cool-toned brown with ashy undertones for a more muted brunette look." },
+  // { name: "Ash Brown", image1: "/color-match/ash_brown.png", bestFor: "A cool-toned brown with ashy undertones for a more muted brunette look." },
   { name: "Honey Brown", image1: "/color-match/honey_brown.png", bestFor: "A warm brown shade with golden undertones for dimensional brunette hair." },
-  { name: "Dark Blonde", image1: "/color-match/dark_blonde.png", bestFor: "A darker blonde shade for dark blonde and lighter brunette hair." },
+  // { name: "Dark Blonde", image1: "/color-match/dark_blonde.png", bestFor: "A darker blonde shade for dark blonde and lighter brunette hair." },
   { name: "Honey Blonde", image1: "/color-match/honey_blonde.png", bestFor: "A warm blonde shade with rich golden undertones." },
-  { name: "Ash Blonde", image1: "/color-match/ash_blonde.png", bestFor: "A cool blonde shade with muted, ashy undertones." },
-  { name: "Beige Blonde", image1: "/color-match/beige_blonde.png", bestFor: "A balanced, neutral blonde shade with soft beige undertones." },
-  { name: "Platinum Blonde", image1: "/color-match/platinum_blonde.png", bestFor: "A very light blonde shade for bright, icy blonde hair." },
+  // { name: "Ash Blonde", image1: "/color-match/ash_blonde.png", bestFor: "A cool blonde shade with muted, ashy undertones." },
+  // { name: "Beige Blonde", image1: "/color-match/beige_blonde.png", bestFor: "A balanced, neutral blonde shade with soft beige undertones." },
+  // { name: "Platinum Blonde", image1: "/color-match/platinum_blonde.png", bestFor: "A very light blonde shade for bright, icy blonde hair." },
 ];
 
 const approvedPonytail = {

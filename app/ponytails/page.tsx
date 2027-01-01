@@ -41,7 +41,7 @@ const ponytails = [
     name: "The Varsity",
     subtitle: "Mid-Level Ponytail",
     tagline: "Competition-ready volume.",
-    price: "$159.99",
+    price: "$149.99",
     bundles: "200g Density",
     vibe:
       "This pony moves. You see it from the sidelines, on video, and under lights.",
@@ -425,14 +425,14 @@ export default function PonytailCollectionPage() {
       {/* ========================================================= */}
       {/* TEAM ORDERS */}
       {/* ========================================================= */}
-
+{/* 
       <section className="bg-[#0057d8] px-6 py-20 md:py-24">
         <div className="mx-auto max-w-7xl">
 
-          <div className="overflow-hidden rounded-[30px] bg-black shadow-2xl">
+          <div className="overflow-hidden rounded-[30px] bg-black shadow-2xl"> */}
 
             {/* Header */}
-            <div className="px-6 py-12 text-center sm:px-10">
+            {/* <div className="px-6 py-12 text-center sm:px-10">
 
               <span className="heading-font inline-block rounded-full bg-[#ff0a8a] px-4 py-2 text-sm uppercase text-white">
                 Schools • Teams • Programs
@@ -472,10 +472,10 @@ export default function PonytailCollectionPage() {
                 <ArrowRight size={18} />
               </Link>
 
-            </div>
+            </div> */}
 
             {/* Benefits */}
-            <div className="grid border-t border-white/10 md:grid-cols-3">
+            {/* <div className="grid border-t border-white/10 md:grid-cols-3">
 
               <div className="px-6 py-8 text-center md:border-r md:border-white/10">
                 <h3 className="heading-font text-xl uppercase">
@@ -515,19 +515,19 @@ export default function PonytailCollectionPage() {
           </div>
 
         </div>
-      </section>
+      </section> */}
 
       {/* ========================================================= */}
       {/* CHEER BOWS CROSS-SELL */}
       {/* ========================================================= */}
 
-      <section className="bg-black px-6 py-20 md:py-24">
+      {/* <section className="bg-black px-6 py-20 md:py-24">
         <div className="mx-auto max-w-7xl">
 
-          <div className="grid items-center gap-10 overflow-hidden rounded-[30px] bg-[#111111] p-6 ring-1 ring-white/10 md:p-10 lg:grid-cols-2">
+          <div className="grid items-center gap-10 overflow-hidden rounded-[30px] bg-[#111111] p-6 ring-1 ring-white/10 md:p-10 lg:grid-cols-2"> */}
 
             {/* Image */}
-            <div className="relative aspect-square overflow-hidden rounded-[24px] bg-black">
+            {/* <div className="relative aspect-square overflow-hidden rounded-[24px] bg-black">
               <Image
                 src="/CheerBows.png"
                 alt="LilyLocks Cheer Bows"
@@ -535,10 +535,10 @@ export default function PonytailCollectionPage() {
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-contain p-4 md:p-8"
               />
-            </div>
+            </div> */}
 
             {/* Copy */}
-            <div className="text-white">
+            {/* <div className="text-white">
 
               <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/50">
                 Complete The Look
@@ -582,7 +582,7 @@ export default function PonytailCollectionPage() {
           </div>
 
         </div>
-      </section>
+      </section> */}
 
       {/* ========================================================= */}
       {/* FINAL CTA */}

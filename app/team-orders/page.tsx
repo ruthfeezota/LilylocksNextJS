@@ -67,10 +67,10 @@ const shades = [
     name: "Dark Brown",
     image: "/color-match/dark_brown.png",
   },
-  {
-    name: "Ash Brown",
-    image: "/color-match/ash_brown.png",
-  },
+  // {
+  //   name: "Ash Brown",
+  //   image: "/color-match/ash_brown.png",
+  // },
   {
     name: "Medium Brown",
     image: "/color-match/medium_brown.png",
@@ -79,26 +79,26 @@ const shades = [
     name: "Honey Brown",
     image: "/color-match/honey_brown.png",
   },
-  {
-    name: "Dark Blonde",
-    image: "/color-match/dark_blonde.png",
-  },
+  // {
+  //   name: "Dark Blonde",
+  //   image: "/color-match/dark_blonde.png",
+  // },
   {
     name: "Honey Blonde",
     image: "/color-match/honey_blonde.png",
   },
-  {
-    name: "Beige Blonde",
-    image: "/color-match/beige_blonde.png",
-  },
-  {
-    name: "Ash Blonde",
-    image: "/color-match/ash_blonde.png",
-  },
-  {
-    name: "Platinum Blonde",
-    image: "/color-match/platinum_blonde.png",
-  },
+  // {
+  //   name: "Beige Blonde",
+  //   image: "/color-match/beige_blonde.png",
+  // },
+  // {
+  //   name: "Ash Blonde",
+  //   image: "/color-match/ash_blonde.png",
+  // },
+  // {
+  //   name: "Platinum Blonde",
+  //   image: "/color-match/platinum_blonde.png",
+  // },
 ];
 
 const reviews = [
