@@ -1,100 +1,96 @@
+
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-const readyToShipProducts = [
-  {
-    id: 1,
-    name: "Elite™",
-    subtitle: '18” Big Hair Ponytail',
-    tagline: "Jet Black · Medium Bun",
-    image: "/ponytails/DarkBrown18inlilylocks.png",
-    hoverImage: "/color-match/jet_black.png",
-    price: "$179.99",
-    quantity: 2,
-    href: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
-  },
-  {
-    id: 2,
-    name: "Varsity™",
-    subtitle: '14” Mid-Level Ponytail',
-    tagline: "Medium Brown · Medium Bun",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/medium_brown.png",
-    price: "$149.99",
-    quantity: 1,
-    href: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
-  {
-    id: 3,
-    name: "Varsity™",
-    subtitle: '14” Mid-Level Ponytail',
-    tagline: "Honey Brown · Medium Bun",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/honey_brown.png",
-    price: "$149.99",
-    quantity: 1,
-    href: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
-  {
-    id: 4,
-    name: "Varsity™",
-    subtitle: '14” Mid-Level Ponytail',
-    tagline: "Honey Blonde · Medium Bun",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/honey_blonde.png",
-    price: "$149.99",
-    quantity: 1,
-    href: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
-  {
-    id: 5,
-    name: "Varsity™",
-    subtitle: '14” Mid-Level Ponytail',
-    tagline: "Black · Medium Bun",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/jet_black.png",
-    price: "$149.99",
-    quantity: 1,
-    href: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
-  {
-    id: 6,
-    name: "Elite™",
-    subtitle: '18” Big Hair Ponytail',
-    tagline: "Medium Brown · Medium Bun",
-    image: "/ponytails/DarkBrown18inlilylocks.png",
-    hoverImage: "/color-match/medium_brown.png",
-    price: "$179.99",
-    quantity: 2,
-    href: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
-  },
-  {
-    id: 7,
-    name: "Varsity™",
-    subtitle: '14” Mid-Level Ponytail',
-    tagline: "Medium Brown · Medium Bun",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/medium_brown.png",
-    price: "$149.99",
-    quantity: 1,
-    href: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
-  {
-    id: 8,
-    name: "Elite™",
-    subtitle: '18” Big Hair Ponytail',
-    tagline: "Dark Brown · Large Bun",
-    image: "/ponytails/DarkBrown18inlilylocks.png",
-    hoverImage: "/color-match/dark_brown.png",
-    price: "$179.99",
-    quantity: 2,
-    href: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
-  },
-];
+type ReadyToShipProduct = {
+  id: number;
+  name: string;
+  productName: string;
+  subtitle: string;
+  tagline: string;
+  collection: string;
+  length: string;
+  color: string;
+  bun: string;
+  image: string;
+  hoverImage: string;
+  price: number;
+  quantity: number;
+  productUrl: string;
+};
+
+type ReadyToShipData = {
+  products: ReadyToShipProduct[];
+  shipping: {
+    shippingTime: string;
+    shippingDays: number;
+  };
+  urls: {
+    readyToShip: string;
+  };
+};
 
 export default function ReadyToShip() {
+  const [products, setProducts] = useState<ReadyToShipProduct[]>([]);
+  const [shippingTime, setShippingTime] = useState(
+    "Ships within 2 business days"
+  );
+  const [readyToShipUrl, setReadyToShipUrl] = useState(
+    "/ready-to-ship"
+  );
+  const [loading, setLoading] = useState(true);
+
+  // Fetch centralized inventory data
+  useEffect(() => {
+    const fetchInventory = async () => {
+      try {
+        const response = await fetch(
+          "/data/ready-to-ship-data.json"
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to load ready-to-ship inventory");
+        }
+
+        const data: ReadyToShipData = await response.json();
+
+        setProducts(data.products);
+        setShippingTime(data.shipping.shippingTime);
+        setReadyToShipUrl(data.urls.readyToShip);
+      } catch (error) {
+        console.error("Error loading ready-to-ship products:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInventory();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="w-full bg-white px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1500px] text-center">
+          <p className="text-sm font-semibold text-black/50">
+            Loading available ponytails...
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  // Only display products currently in stock
+  const availableProducts = products.filter(
+    (product) => product.quantity > 0
+  );
+
+  if (availableProducts.length === 0) {
+    return null;
+  }
+
   return (
     <section className="w-full overflow-hidden bg-white px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
       <div className="mx-auto w-full max-w-[1500px]">
@@ -122,7 +118,7 @@ export default function ReadyToShip() {
 
         {/* Product Cards */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {readyToShipProducts.map((product) => (
+          {availableProducts.map((product) => (
             <div
               key={product.id}
               className="
@@ -143,7 +139,7 @@ export default function ReadyToShip() {
             >
               {/* Product Image with Hover Effect */}
               <Link
-                href={product.href}
+                href={product.productUrl}
                 className="
                   group/image
                   relative
@@ -222,17 +218,17 @@ export default function ReadyToShip() {
 
                 {/* Shipping */}
                 <p className="mt-1 text-[11px] text-black/50">
-                  Ships within 2 business days
+                  {shippingTime}
                 </p>
 
                 {/* Price */}
                 <p className="mt-3 text-[17px] font-bold text-black">
-                  {product.price}
+                  ${product.price.toFixed(2)}
                 </p>
 
                 {/* CTA */}
                 <Link
-                  href={product.href}
+                  href={product.productUrl}
                   className="
                     mt-4
                     inline-flex
@@ -262,7 +258,7 @@ export default function ReadyToShip() {
         {/* Bottom CTA */}
         <div className="mt-8 flex justify-center sm:mt-10">
           <Link
-            href="/ready-to-ship"
+            href={readyToShipUrl}
             className="
               inline-flex
               min-h-[50px]

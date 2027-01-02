@@ -3,8 +3,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+
 import {
   PackageCheck,
   Clock3,
@@ -16,13 +17,16 @@ import {
 } from "lucide-react";
 
 /* =========================================
-   PRODUCT INVENTORY
+   DATA TYPES
 ========================================= */
 
 type Ponytail = {
   id: number;
   quantity: number;
   name: string;
+  productName: string;
+  subtitle: string;
+  tagline: string;
   collection: string;
   length: string;
   price: number;
@@ -33,163 +37,32 @@ type Ponytail = {
   productUrl: string;
 };
 
-const availablePonytails: Ponytail[] = [
-  {
-    id: 1,
-    quantity: 2,
-    name: 'Elite™ 18" Ponytail',
-    collection: "Elite",
-    length: "18 inches",
-    price: 179.99,
-    color: "Jet Black",
-    bun: "MEDIUM BUN",
-    image: "/ponytails/DarkBrown18inlilylocks.png",
-    hoverImage: "/color-match/jet_black.png",
-    productUrl: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
-  },
-  {
-    id: 2,
-    quantity: 1,
-    name: 'Varsity™ 14" Ponytail',
-    collection: "Varsity",
-    length: "14 inches",
-    price: 149.99,
-    color: "Medium Brown",
-    bun: "MEDIUM BUN",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/medium_brown.png",
-    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
-  {
-    id: 3,
-    quantity: 1,
-    name: 'Varsity™ 14" Ponytail',
-    collection: "Varsity",
-    length: "14 inches",
-    price: 149.99,
-    color: "Dark Blonde",
-    bun: "MEDIUM BUN",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/dark_blonde.png",
-    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
+type PriceOption = {
+  label: string;
+  min: number;
+  max: number | null;
+};
 
-    {
-    id: 4,
-    quantity: 1,
-    name: 'Varsity™ 14" Ponytail',
-    collection: "Varsity",
-    length: "14 inches",
-    price: 149.99,
-    color: "Dark Blonde",
-    bun: "MEDIUM BUN",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/dark_blonde.png",
-    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
+type ReadyToShipData = {
+  products: Ponytail[];
 
+  shipping: {
+    shippingTime: string;
+    shippingDays: number;
+  };
 
-    {
-    id: 5,
-    quantity: 1,
-    name: 'Varsity™ 14" Ponytail',
-    collection: "Varsity",
-    length: "14 inches",
-    price: 149.99,
-    color: "Dark Blonde",
-    bun: "MEDIUM BUN",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/dark_blonde.png",
-    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
+  urls: {
+    readyToShip: string;
+  };
 
-   {
-    id: 6,
-    quantity: 2,
-    name: 'Elite™ 18" Ponytail',
-    collection: "Elite",
-    length: "18 inches",
-    price: 179.99,
-    color: "Jet Black",
-    bun: "MEDIUM BUN",
-    image: "/ponytails/DarkBrown18inlilylocks.png",
-    hoverImage: "/color-match/jet_black.png",
-    productUrl: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
-  },
-
-    {
-    id: 7,
-    quantity: 1,
-    name: 'Varsity™ 14" Ponytail',
-    collection: "Varsity",
-    length: "14 inches",
-    price: 149.99,
-    color: "Dark Blonde",
-    bun: "MEDIUM BUN",
-    image: "/ponytails/14in_lilylocks_ponytail.png",
-    hoverImage: "/color-match/dark_blonde.png",
-    productUrl: "https://lilylocksshop.square.site/product/the-varsity-14-cheerleading-ponytail/MZRC36EPWI6K7JWTHFHFIMNY?cs=true&cst=custom",
-  },
-
- {
-    id: 8,
-    quantity: 2,
-    name: 'Elite™ 18" Ponytail',
-    collection: "Elite",
-    length: "18 inches",
-    price: 179.99,
-    color: "Jet Black",
-    bun: "MEDIUM BUN",
-    image: "/ponytails/DarkBrown18inlilylocks.png",
-    hoverImage: "/color-match/jet_black.png",
-    productUrl: "https://lilylocksshop.square.site/product/the-elite-18-cheerleading-ponytail/RAIO6CKL5LJH6KLWT7EZ5B6A?cs=true&cst=custom",
-  },
-];
-
-/* =========================================
-   FILTER OPTIONS
-========================================= */
-
-const colorOptions = [
-  "Jet Black",
-  "Dark Brown",
-  // "Ash Brown",
-  "Medium Brown",
-  "Honey Brown",
-  // "Dark Blonde",
-  "Honey Blonde",
-  // "Beige Blonde",
-  // "Ash Blonde",
-  // "Platinum Blonde",
-];
-
-const collectionOptions = ["Elite", "Varsity"];
-
-const lengthOptions = ["14 inches", "18 inches"];
-
-const bunOptions = [
-  "XS/SMALL BUN",
-  "MEDIUM BUN",
-  "LARGE BUN",
-  "XLARGE BUN",
-];
-
-const priceOptions = [
-  { label: "Under $150", min: 0, max: 149.99 },
-  { label: "$150 – $175", min: 150, max: 175 },
-  { label: "$175 – $200", min: 175.01, max: 200 },
-  { label: "$200+", min: 200.01, max: Infinity },
-];
-
-const readyToShipUrl =
-  "https://lilylocksshop.square.site/ready-to-ship";
-
-/* =========================================
-   HELPER FUNCTIONS
-========================================= */
-
-const normalizeValue = (value: string) =>
-  value.trim().toLowerCase().replace(/\s+/g, " ");
+  filterOptions: {
+    colors: string[];
+    collections: string[];
+    lengths: string[];
+    buns: string[];
+    prices: PriceOption[];
+  };
+};
 
 /* =========================================
    REUSABLE FILTER COMPONENTS
@@ -212,6 +85,7 @@ function FilterCheckbox({
         onChange={() => onToggle(label)}
         className="h-4 w-4 cursor-pointer accent-[#ff0a8a]"
       />
+
       <span>{label}</span>
     </label>
   );
@@ -228,6 +102,7 @@ function FilterSection({
     <details open className="border-b border-gray-200 py-5">
       <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold uppercase tracking-wider text-[#171717]">
         {title}
+
         <ChevronDown size={17} className="text-gray-400" />
       </summary>
 
@@ -237,27 +112,111 @@ function FilterSection({
 }
 
 /* =========================================
+   HELPER FUNCTIONS
+========================================= */
+
+const normalizeValue = (value: string) =>
+  value.trim().toLowerCase().replace(/\s+/g, " ");
+
+/* =========================================
    MAIN PAGE
 ========================================= */
 
 export default function ReadyToShipPage() {
+  /* DATA STATES */
+
+  const [inventoryData, setInventoryData] =
+    useState<ReadyToShipData | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
   /* FILTER STATES */
 
   const [selectedCollections, setSelectedCollections] =
     useState<string[]>([]);
+
   const [selectedLengths, setSelectedLengths] =
     useState<string[]>([]);
+
   const [selectedColors, setSelectedColors] =
     useState<string[]>([]);
+
   const [selectedBuns, setSelectedBuns] =
     useState<string[]>([]);
+
   const [selectedPrices, setSelectedPrices] =
     useState<string[]>([]);
 
   const [sortBy, setSortBy] = useState("featured");
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  /* TOGGLE FILTER */
+  const [mobileFiltersOpen, setMobileFiltersOpen] =
+    useState(false);
+
+  /* =========================================
+     FETCH CENTRALIZED JSON DATA
+  ========================================= */
+
+  useEffect(() => {
+    const fetchInventory = async () => {
+      try {
+        setLoading(true);
+        setLoadError(false);
+
+        const response = await fetch(
+          "/data/ready-to-ship-data.json"
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to load inventory data.");
+        }
+
+        const data: ReadyToShipData = await response.json();
+
+        setInventoryData(data);
+      } catch (error) {
+        console.error(
+          "Error loading Ready-to-Ship inventory:",
+          error
+        );
+
+        setLoadError(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInventory();
+  }, []);
+
+  /* =========================================
+     DATA FROM JSON
+  ========================================= */
+
+  const availablePonytails = inventoryData?.products ?? [];
+
+  const filterOptions = inventoryData?.filterOptions;
+
+  const colorOptions = filterOptions?.colors ?? [];
+
+  const collectionOptions = filterOptions?.collections ?? [];
+
+  const lengthOptions = filterOptions?.lengths ?? [];
+
+  const bunOptions = filterOptions?.buns ?? [];
+
+  const priceOptions = filterOptions?.prices ?? [];
+
+  const readyToShipUrl =
+    inventoryData?.urls.readyToShip ?? "/ready-to-ship";
+
+  const shippingTime =
+    inventoryData?.shipping.shippingTime ??
+    "Ships within 2 business days";
+
+  /* =========================================
+     TOGGLE FILTER
+  ========================================= */
 
   const toggleFilter = (
     value: string,
@@ -271,7 +230,9 @@ export default function ReadyToShipPage() {
     );
   };
 
-  /* CLEAR FILTERS */
+  /* =========================================
+     CLEAR FILTERS
+  ========================================= */
 
   const clearFilters = () => {
     setSelectedCollections([]);
@@ -281,7 +242,9 @@ export default function ReadyToShipPage() {
     setSelectedPrices([]);
   };
 
-  /* ACTIVE FILTER COUNT */
+  /* =========================================
+     ACTIVE FILTER COUNT
+  ========================================= */
 
   const activeFilterCount =
     selectedCollections.length +
@@ -296,32 +259,41 @@ export default function ReadyToShipPage() {
 
   const filteredPonytails = useMemo(() => {
     let products = availablePonytails.filter((item) => {
+      // Only show products currently in stock
+      if (item.quantity <= 0) {
+        return false;
+      }
+
       const collectionMatch =
         selectedCollections.length === 0 ||
         selectedCollections.some(
           (value) =>
-            normalizeValue(value) === normalizeValue(item.collection)
+            normalizeValue(value) ===
+            normalizeValue(item.collection)
         );
 
       const lengthMatch =
         selectedLengths.length === 0 ||
         selectedLengths.some(
           (value) =>
-            normalizeValue(value) === normalizeValue(item.length)
+            normalizeValue(value) ===
+            normalizeValue(item.length)
         );
 
       const colorMatch =
         selectedColors.length === 0 ||
         selectedColors.some(
           (value) =>
-            normalizeValue(value) === normalizeValue(item.color)
+            normalizeValue(value) ===
+            normalizeValue(item.color)
         );
 
       const bunMatch =
         selectedBuns.length === 0 ||
         selectedBuns.some(
           (value) =>
-            normalizeValue(value) === normalizeValue(item.bun)
+            normalizeValue(value) ===
+            normalizeValue(item.bun)
         );
 
       const priceMatch =
@@ -332,7 +304,9 @@ export default function ReadyToShipPage() {
           );
 
           return range
-            ? item.price >= range.min && item.price <= range.max
+            ? item.price >= range.min &&
+                (range.max === null ||
+                  item.price <= range.max)
             : false;
         });
 
@@ -359,21 +333,26 @@ export default function ReadyToShipPage() {
 
     if (sortBy === "name") {
       products = [...products].sort(
-        (a, b) => a.name.localeCompare(b.name)
+        (a, b) =>
+          a.productName.localeCompare(b.productName)
       );
     }
 
     return products;
   }, [
+    availablePonytails,
     selectedCollections,
     selectedLengths,
     selectedColors,
     selectedBuns,
     selectedPrices,
+    priceOptions,
     sortBy,
   ]);
 
-  /* INVENTORY COUNTS */
+  /* =========================================
+     INVENTORY COUNTS
+  ========================================= */
 
   const totalAvailable = filteredPonytails.reduce(
     (total, item) => total + item.quantity,
@@ -401,6 +380,7 @@ export default function ReadyToShipPage() {
         )}
       </div>
 
+      {/* Collection */}
       <FilterSection title="Collection">
         {collectionOptions.map((option) => (
           <FilterCheckbox
@@ -418,6 +398,7 @@ export default function ReadyToShipPage() {
         ))}
       </FilterSection>
 
+      {/* Length */}
       <FilterSection title="Length">
         {lengthOptions.map((option) => (
           <FilterCheckbox
@@ -435,6 +416,7 @@ export default function ReadyToShipPage() {
         ))}
       </FilterSection>
 
+      {/* Color */}
       <FilterSection title="Color">
         {colorOptions.map((option) => (
           <FilterCheckbox
@@ -452,6 +434,7 @@ export default function ReadyToShipPage() {
         ))}
       </FilterSection>
 
+      {/* Bun Size */}
       <FilterSection title="Bun Size">
         {bunOptions.map((option) => (
           <FilterCheckbox
@@ -469,6 +452,7 @@ export default function ReadyToShipPage() {
         ))}
       </FilterSection>
 
+      {/* Price */}
       <FilterSection title="Price">
         {priceOptions.map((option) => (
           <FilterCheckbox
@@ -486,6 +470,7 @@ export default function ReadyToShipPage() {
         ))}
       </FilterSection>
 
+      {/* Ready to Ship Notice */}
       <div className="mt-6 bg-[#fff0f7] p-4">
         <div className="flex items-center gap-2 text-[#ff0a8a]">
           <PackageCheck size={19} />
@@ -496,12 +481,66 @@ export default function ReadyToShipPage() {
         </div>
 
         <p className="mt-2 text-xs leading-relaxed text-gray-600">
-          All products in this collection are in stock and ship within
-          2 business days.
+          All products in this collection are in stock and ship
+          within 2 business days.
         </p>
       </div>
     </aside>
   );
+
+  /* =========================================
+     LOADING STATE
+  ========================================= */
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-white">
+        <div className="text-center">
+          <PackageCheck
+            size={36}
+            className="mx-auto mb-4 text-[#ff0a8a]"
+          />
+
+          <p className="text-sm font-semibold text-gray-500">
+            Loading available ponytails...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  /* =========================================
+     ERROR STATE
+  ========================================= */
+
+  if (loadError || !inventoryData) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-white px-6">
+        <div className="max-w-md text-center">
+          <PackageCheck
+            size={42}
+            className="mx-auto mb-5 text-gray-300"
+          />
+
+          <h1 className="text-2xl font-black uppercase">
+            Inventory Unavailable
+          </h1>
+
+          <p className="mt-3 text-sm leading-relaxed text-gray-500">
+            We're having trouble loading our available ponytails.
+            Please refresh the page and try again.
+          </p>
+
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-6 rounded-full bg-[#ff0a8a] px-8 py-3 text-xs font-black uppercase tracking-widest text-white transition hover:bg-black"
+          >
+            Refresh Page
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   /* =========================================
      PAGE CONTENT
@@ -510,7 +549,9 @@ export default function ReadyToShipPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-white text-[#171717]">
 
-      {/* HERO */}
+      {/* =====================================
+          HERO
+      ===================================== */}
 
       <section className="relative flex min-h-[340px] items-center justify-center overflow-hidden bg-[#fff0f7] text-center md:min-h-[440px]">
         <Image
@@ -531,6 +572,7 @@ export default function ReadyToShipPage() {
 
           <h1 className="heading-font text-4xl font-black uppercase leading-tight text-white md:text-6xl lg:text-7xl">
             Ready When
+
             <span className="block text-[#ff0a8a]">
               You Are.
             </span>
@@ -543,12 +585,15 @@ export default function ReadyToShipPage() {
 
           <div className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#E8FF00] px-5 py-3 text-xs font-black uppercase tracking-wider text-black">
             <PackageCheck size={18} />
-            Ships Within 2 Business Days
+
+            {`Ships Within ${inventoryData.shipping.shippingDays} Business Days`}
           </div>
         </div>
       </section>
 
-      {/* PRODUCT COLLECTION */}
+      {/* =====================================
+          PRODUCT COLLECTION
+      ===================================== */}
 
       <section
         id="available-inventory"
@@ -571,14 +616,19 @@ export default function ReadyToShipPage() {
           </p>
         </div>
 
-        {/* MOBILE FILTER BUTTON */}
+        {/* =================================
+            MOBILE FILTER BUTTON
+        ================================= */}
 
         <div className="mb-6 flex items-center justify-between gap-4 lg:hidden">
           <button
-            onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+            onClick={() =>
+              setMobileFiltersOpen(!mobileFiltersOpen)
+            }
             className="flex items-center gap-2 border border-gray-300 px-5 py-3 text-xs font-bold uppercase tracking-wider"
           >
             <SlidersHorizontal size={17} />
+
             Filters ({activeFilterCount})
           </button>
 
@@ -587,7 +637,9 @@ export default function ReadyToShipPage() {
           </span>
         </div>
 
-        {/* MOBILE FILTER PANEL */}
+        {/* =================================
+            MOBILE FILTER PANEL
+        ================================= */}
 
         {mobileFiltersOpen && (
           <div className="mb-8 border border-gray-200 p-5 lg:hidden">
@@ -615,7 +667,9 @@ export default function ReadyToShipPage() {
           </div>
         )}
 
-        {/* MAIN SHOPPING LAYOUT */}
+        {/* =================================
+            MAIN SHOPPING LAYOUT
+        ================================= */}
 
         <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
 
@@ -635,7 +689,10 @@ export default function ReadyToShipPage() {
               <div>
                 <p className="text-sm font-semibold text-gray-700">
                   Showing {filteredPonytails.length} of{" "}
-                  {availablePonytails.length} products
+                  {availablePonytails.filter(
+                    (item) => item.quantity > 0
+                  ).length}{" "}
+                  products
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">
@@ -658,9 +715,18 @@ export default function ReadyToShipPage() {
                   className="w-full border border-gray-200 bg-white px-3 py-3 text-xs font-semibold text-gray-700 outline-none focus:border-[#ff0a8a] sm:w-auto"
                 >
                   <option value="featured">Featured</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="name">Alphabetically</option>
+
+                  <option value="price-low">
+                    Price: Low to High
+                  </option>
+
+                  <option value="price-high">
+                    Price: High to Low
+                  </option>
+
+                  <option value="name">
+                    Alphabetically
+                  </option>
                 </select>
               </div>
             </div>
@@ -693,7 +759,9 @@ export default function ReadyToShipPage() {
               </div>
             )}
 
-            {/* PRODUCT GRID */}
+            {/* =================================
+                PRODUCT GRID
+            ================================= */}
 
             {filteredPonytails.length > 0 ? (
               <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
@@ -702,7 +770,6 @@ export default function ReadyToShipPage() {
                     key={item.id}
                     className="group flex flex-col"
                   >
-
                     {/* PRODUCT IMAGE WITH HOVER IMAGE */}
 
                     <Link
@@ -713,7 +780,7 @@ export default function ReadyToShipPage() {
 
                       <Image
                         src={item.image}
-                        alt={`LilyLocks ${item.name} in ${item.color}`}
+                        alt={`LilyLocks ${item.productName} in ${item.color}`}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-opacity duration-500 group-hover/image:opacity-0"
@@ -729,9 +796,13 @@ export default function ReadyToShipPage() {
                         className="object-cover opacity-0 transition-opacity duration-500 group-hover/image:opacity-100"
                       />
 
+                      {/* Ready to Ship Badge */}
+
                       <span className="absolute left-3 top-3 bg-[#E8FF00] px-3 py-2 text-[10px] font-black uppercase tracking-wider text-black">
                         Ready to Ship
                       </span>
+
+                      {/* Inventory Badge */}
 
                       <span className="absolute bottom-3 right-3 bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-black">
                         {item.quantity} Available
@@ -741,32 +812,47 @@ export default function ReadyToShipPage() {
                     {/* PRODUCT DETAILS */}
 
                     <div className="flex flex-1 flex-col pt-4">
+
+                      {/* Collection */}
+
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff0a8a]">
                         {item.collection} Collection
                       </p>
 
+                      {/* Product Name */}
+
                       <Link href={item.productUrl}>
                         <h3 className="mt-2 text-base font-bold text-[#171717] transition hover:text-[#ff0a8a]">
-                          {item.name}
+                          {item.productName}
                         </h3>
                       </Link>
+
+                      {/* Color and Bun */}
 
                       <p className="mt-2 text-sm text-gray-500">
                         {item.color} · {item.bun}
                       </p>
 
+                      {/* Price */}
+
                       <p className="mt-3 text-lg font-black text-[#171717]">
                         ${item.price.toFixed(2)}
                       </p>
 
+                      {/* Stock Status */}
+
                       <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-green-700">
                         <CheckCircle2 size={15} />
+
                         In Stock
                       </div>
 
+                      {/* Shipping */}
+
                       <p className="mt-2 flex items-center gap-2 text-xs text-gray-500">
                         <Clock3 size={14} />
-                        Ships within 2 business days
+
+                        {shippingTime}
                       </p>
 
                       {/* INDIVIDUAL PRODUCT BUTTON */}
@@ -782,7 +868,9 @@ export default function ReadyToShipPage() {
                 ))}
               </div>
             ) : (
-              /* EMPTY FILTER RESULTS */
+              /* =================================
+                 EMPTY FILTER RESULTS
+              ================================= */
 
               <div className="flex min-h-[350px] flex-col items-center justify-center bg-gray-50 px-6 text-center">
                 <PackageCheck
@@ -811,10 +899,15 @@ export default function ReadyToShipPage() {
         </div>
       </section>
 
-      {/* SHIPPING PROMISE */}
+      {/* =====================================
+          SHIPPING PROMISE
+      ===================================== */}
 
       <section className="bg-[#fff0f7] px-6 py-12">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 text-center sm:grid-cols-3">
+
+          {/* Already Made */}
+
           <div>
             <PackageCheck
               size={30}
@@ -830,6 +923,8 @@ export default function ReadyToShipPage() {
             </p>
           </div>
 
+          {/* Fast Fulfillment */}
+
           <div>
             <Clock3
               size={30}
@@ -841,9 +936,11 @@ export default function ReadyToShipPage() {
             </h3>
 
             <p className="mt-2 text-sm text-gray-600">
-              Orders ship within 2 business days.
+              Orders {shippingTime.toLowerCase()}.
             </p>
           </div>
+
+          {/* Competition Ready */}
 
           <div>
             <CheckCircle2
@@ -862,7 +959,9 @@ export default function ReadyToShipPage() {
         </div>
       </section>
 
-      {/* FINAL CTA */}
+      {/* =====================================
+          FINAL CTA
+      ===================================== */}
 
       <section className="bg-white px-6 py-16 text-center">
         <div className="mx-auto max-w-3xl">
@@ -872,6 +971,7 @@ export default function ReadyToShipPage() {
 
           <h2 className="heading-font mt-4 text-4xl font-black uppercase md:text-6xl">
             Big Hair.
+
             <span className="block text-[#ff0a8a]">
               Big Energy.
             </span>
@@ -887,6 +987,7 @@ export default function ReadyToShipPage() {
             className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#E8FF00] px-8 py-4 text-xs font-black uppercase tracking-widest text-black transition hover:bg-[#ff0a8a] hover:text-white"
           >
             Shop Ready-to-Ship
+
             <ArrowRight size={17} />
           </Link>
         </div>
